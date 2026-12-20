@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:940px;height:600px;font-family:-apple-system,"SF Pro Text","Helvetica Neue",sans-serif;color:#fff;padding:36px 44px;background:#101218}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 26px}
+.w{width:190px;height:190px;border-radius:42px;overflow:hidden;position:relative;background:rgba(255,255,255,.07);border:.5px solid rgba(255,255,255,.14);padding:16px 18px}
+.k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.dim{color:rgba(255,255,255,.55)}
+.cap{font-size:15px;font-weight:600;margin-top:12px}.sub{font-size:12px;color:rgba(255,255,255,.6);margin-top:3px;line-height:1.4}
+.pager{position:absolute;right:7px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px}
+.pager i{width:4px;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}.pager i.on{height:12px;background:#fff}
+.hb{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;justify-items:center}.hb i{width:12px;height:12px;border-radius:6px;background:rgba(255,255,255,.12)}.hb i.d{background:#FF9F0A}.hb i.t{border:1.5px solid #FF9F0A;background:none}
+.nm{font-size:12px;font-weight:500;margin:8px 0 3px 2px}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;border-radius:4px}
+.line{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin-top:12px}
+.heat{display:grid;grid-template-columns:repeat(15,1fr);gap:2px;margin-top:3px}.heat i{aspect-ratio:1;border-radius:2px}
+</style></head><body>
+<div class="row">
+ <div>
+  <div class="w"><div class="k">This week</div>
+   <div class="hb" style="margin-top:6px;font-size:9px" ><span class="dim">M</span><span class="dim">T</span><span class="dim">W</span><span class="dim">T</span><span class="dim">F</span><span class="dim">S</span><b style="color:#FF9F0A">S</b></div>
+   <div class="nm">Gym</div><div class="hb"><i class="d"></i><i class="d"></i><i></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="t"></i></div>
+   <div class="nm">Read</div><div class="hb"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i></div>
+   <div class="nm">Eat clean</div><div class="hb"><i class="d"></i><i></i><i class="d"></i><i class="d"></i><i></i><i class="d"></i><i class="t"></i></div>
+   <div class="pager"><i class="on"></i><i></i></div></div>
+  <div class="cap">Top card (stays)</div><div class="sub">This week's dots, as now. Swipe up or down on it to flip to the 30-day card, like an iPhone Smart Stack.</div>
+ </div>
+
+ <div>
+  <div class="w"><div class="k">Last 30 days</div>
+   <div class="line"><span>Gym</span><span><b>25</b><span class="dim">/30</span></span></div><div class="bar"><i style="width:83%;background:#FF9F0A"></i></div>
+   <div class="line"><span>Read</span><span><b>30</b><span class="dim">/30</span></span></div><div class="bar"><i style="width:100%;background:#30D158"></i></div>
+   <div class="line"><span>Eat clean</span><span><b>18</b><span class="dim">/30</span></span></div><div class="bar"><i style="width:60%;background:#64D2FF"></i></div>
+   <div class="pager"><i></i><i class="on"></i></div></div>
+  <div class="cap">A. Bars</div><div class="sub">"25/30" per habit with a bar filling up. A full month shows the bar complete.</div>
+ </div>
+
+ <div>
+  <div class="w" style="padding:14px 18px"><div class="k">Last 30 days</div>
+   <svg width="154" height="140" viewBox="0 0 154 140" style="margin-top:2px">
+    <g transform="translate(62 70)">
+     <circle r="58" fill="none" stroke="rgba(255,159,10,.2)" stroke-width="11"/><circle r="58" fill="none" stroke="#FF9F0A" stroke-width="11" stroke-linecap="round" stroke-dasharray="302 365" transform="rotate(-90)"/>
+     <circle r="44" fill="none" stroke="rgba(48,209,88,.2)" stroke-width="11"/><circle r="44" fill="none" stroke="#30D158" stroke-width="11" stroke-dasharray="277 277" transform="rotate(-90)"/>
+     <circle r="30" fill="none" stroke="rgba(100,210,255,.2)" stroke-width="11"/><circle r="30" fill="none" stroke="#64D2FF" stroke-width="11" stroke-linecap="round" stroke-dasharray="113 189" transform="rotate(-90)"/>
+    </g>
+    <g font-size="11" fill="#fff"><text x="128" y="44"><tspan fill="#FF9F0A">●</tspan> 25</text><text x="128" y="74"><tspan fill="#30D158">●</tspan> 30</text><text x="128" y="104"><tspan fill="#64D2FF">●</tspan> 18</text></g>
+   </svg>
+   <div class="pager"><i></i><i class="on"></i></div></div>
+  <div class="cap">B. Rings</div><div class="sub">One ring per habit, like Apple's Activity rings. A closed ring is a perfect month.</div>
+ </div>
+
+ <div>
+  <div class="w" style="padding:14px 18px"><div class="k">Last 30 days</div>
+   <div class="nm" style="display:flex;justify-content:space-between">Gym <span class="dim">25/30</span></div><div class="heat" id="h0"></div>
+   <div class="nm" style="display:flex;justify-content:space-between">Read <span class="dim">30/30</span></div><div class="heat" id="h1"></div>
+   <div class="nm" style="display:flex;justify-content:space-between">Eat clean <span class="dim">18/30</span></div><div class="heat" id="h2"></div>
+   <div class="pager"><i></i><i class="on"></i></div></div>
+  <div class="cap">C. Calendar squares</div><div class="sub">30 little squares per habit, lit on the days you did it, so you can see streaks and gaps.</div>
+ </div>
+</div>
+<script>
+const miss=[[3,9,15,21,27],[],[1,2,5,8,11,12,14,17,19,20,23,26]],col=["#FF9F0A","#30D158","#64D2FF"];
+miss.forEach((m,k)=>{const h=document.getElementById("h"+k);for(let i=0;i<30;i++){const d=document.createElement("i");d.style.background=m.includes(i)?"rgba(255,255,255,.1)":col[k];h.appendChild(d)}});
+</script>
+</body></html>

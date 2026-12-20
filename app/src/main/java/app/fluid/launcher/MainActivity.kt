@@ -122,8 +122,7 @@ class MainActivity : ComponentActivity() {
             stage = 0
             mode = when {
                 ui.page.value >= 0.5f -> 0
-                Store.iphone.value -> 0 // iPhone style: an edge swipe opens nothing (no widgets page, no camera/phone pull)
-                e.swipeEdge == BackEvent.EDGE_LEFT -> 1
+                Store.iphone.value -> 0 // iPhone style: an edge swipe opens nothing (no camera/phone pull)
                 e.swipeEdge == BackEvent.EDGE_RIGHT -> 2
                 else -> 0
             }

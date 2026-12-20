@@ -2,11 +2,47 @@ package app.fluid.launcher
 
 /** Glue between Springboard's pure rules and Store/Apps: the iPhone home's saved layout. */
 object IPhoneBoard {
-    private val WIDE = setOf("raaga", "slack", "screentime", "quote", "timeline", "forecast")
+    private val WIDE = setOf("raaga", "slack", "screentime", "quote", "timeline", "forecast", "family")
     fun isWide(id: String) = id in WIDE
 
     init { // each page gives its widgets' rows up from the top of its grid
         Springboard.widgetRows = { p -> Springboard.rowsUsed(Store.iosWidgets.value.getOrElse(p) { emptyList() }, ::isWide) }
+        if (!Store.iosAddedSun.value) {
+            Store.iosAddedSun.value = true
+            if ("sun" !in Store.iosWidgets.value.flatten()) Store.iosWidgets.value = Store.iosWidgets.value.filter { it.isNotEmpty() } + listOf(listOf("sun", "habits"))
+        }
+        if (!Store.iosAddedTimer.value) {
+            Store.iosAddedTimer.value = true
+            val l = Store.iosWidgets.value
+            if ("timer" !in l.flatten()) Store.iosWidgets.value = l.indexOfFirst { "habits" in it }.let { i ->
+                if (i < 0) l + listOf(listOf("timer")) else l.mapIndexed { j, p -> if (j == i) p + "timer" else p }
+            }
+        }
+        if (!Store.iosAddedIndia.value) {
+            Store.iosAddedIndia.value = true
+            if ("india" !in Store.iosWidgets.value.flatten()) Store.iosWidgets.value = Store.iosWidgets.value + listOf(listOf("india"))
+        }
+        if (!Store.iosAddedOptimize.value) {
+            Store.iosAddedOptimize.value = true
+            val l = Store.iosWidgets.value
+            if ("optimize" !in l.flatten()) Store.iosWidgets.value = l.indexOfFirst { "india" in it }.let { i ->
+                if (i < 0) l + listOf(listOf("optimize")) else l.mapIndexed { j, p -> if (j == i) p.flatMap { if (it == "india") listOf("india", "optimize") else listOf(it) } else p }
+            }
+        }
+        if (!Store.iosAddedFamily.value) {
+            Store.iosAddedFamily.value = true
+            val l = Store.iosWidgets.value
+            if ("family" !in l.flatten()) Store.iosWidgets.value = l.indexOfFirst { "india" in it }.let { i ->
+                if (i < 0) l + listOf(listOf("family")) else l.mapIndexed { j, p -> if (j == i) p + "family" else p }
+            }
+        }
+        if (!Store.iosAddedBrief.value) {
+            Store.iosAddedBrief.value = true
+            val l = Store.iosWidgets.value
+            if ("brief" !in l.flatten()) Store.iosWidgets.value = l.indexOfFirst { "timer" in it }.let { i ->
+                if (i < 0) l + listOf(listOf("brief")) else l.mapIndexed { j, p -> if (j == i) p + "brief" else p }
+            }
+        }
         Springboard.widgetPages = { Store.iosWidgets.value.indexOfLast { it.isNotEmpty() } + 1 }
     }
 

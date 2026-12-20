@@ -436,7 +436,6 @@ private fun Modifier.homeGestures(ui: HomeState, widthPx: Float, travel: Float, 
                     if (iphone && !horizontal && onHome && total.y < 0) return@awaitEachGesture // swipe up does nothing, as on iPhone
                     mode = if (iphone) when {
                         !horizontal && onHome -> { quick = down.position.x > widthPx / 2; Mode.Shade } // swipe down: left half notifications, right half Quick Settings
-                        horizontal && onHome && total.x > 0 && ui.iosPage.value < 0.01f -> Mode.Page // page 1 → widgets
                         horizontal && onHome -> Mode.IosPage
                         horizontal && !onHome && total.x < 0 -> Mode.Page
                         else -> return@awaitEachGesture
@@ -444,7 +443,6 @@ private fun Modifier.homeGestures(ui: HomeState, widthPx: Float, travel: Float, 
                         !horizontal && onDock -> return@awaitEachGesture // the dock magnifies along the finger
                         !horizontal && onHome && total.y < 0 -> Mode.Drawer
                         !horizontal && onHome && Store.swipeDownShade.value -> Mode.Shade
-                        horizontal && onHome && total.x > 0 -> Mode.Page
                         horizontal && !onHome && total.x < 0 -> Mode.Page
                         horizontal && onHome && total.x < 0 -> Mode.Pull
                         else -> return@awaitEachGesture

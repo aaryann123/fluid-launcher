@@ -14,6 +14,7 @@ class FluidApp : Application() {
         Apps.init(this)
         Media.init(this)
         widgetHost = FluidWidgetHost(this)
+        Night.schedule(this)
         // Lumen's lock screen clock ticks on a non-wakeup alarm that Samsung holds back while Lumen is frozen (seen
         // minutes stale), so screen-on redraws it the moment the lock screen shows. Screen-on only reaches receivers
         // registered at runtime, and the launcher is the one app always running.

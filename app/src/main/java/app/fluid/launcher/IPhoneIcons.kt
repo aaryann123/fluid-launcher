@@ -11,6 +11,7 @@ import android.graphics.Paint
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Path
+import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.graphics.Typeface
 import androidx.core.graphics.PathParser
@@ -28,7 +29,7 @@ import kotlin.math.pow
 import kotlin.math.sign
 import kotlin.math.sin
 
-/** Colour app icons cut to the iOS rounded square, for the iPhone-style home. Kept apart from the drawer's Halo icons. */
+/** Colour app icons cut to the iOS rounded square with a liquid-glass shine, for the iPhone-style home. Kept apart from the drawer's Halo icons. */
 object IPhoneIcons {
     val cache = mutableStateMapOf<String, ImageBitmap>()
 
@@ -159,7 +160,29 @@ object IPhoneIcons {
             val m = Matrix().apply { setScale(g / 256f, g / 256f); postTranslate((px - g) / 2, (px - g) / 2) }
             c.drawPath(Path(path).apply { transform(m) }, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = t.ink })
         }
+        gloss(c, px)
         return bmp.asImageBitmap()
+    }
+
+    /**
+     * Liquid glass over a finished tile (the canvas is still clipped to the squircle): a soft highlight across the
+     * top, a faint shade at the bottom, and a bright rim that fades downward.
+     */
+    private fun gloss(c: Canvas, px: Int) {
+        val f = px.toFloat()
+        c.drawPaint(Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = RadialGradient(f / 2, 0f, f * 0.75f, intArrayOf(Color.argb(105, 255, 255, 255), Color.argb(30, 255, 255, 255), Color.TRANSPARENT),
+                floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP).apply { setLocalMatrix(Matrix().apply { setScale(1.25f, 0.7f, f / 2, 0f) }) }
+        })
+        c.drawPaint(Paint().apply {
+            shader = LinearGradient(0f, f * 0.65f, 0f, f, Color.TRANSPARENT, Color.argb(36, 0, 0, 0), Shader.TileMode.CLAMP)
+        })
+        val w = f * 0.035f
+        val rim = Path(squircle(f - w)).apply { transform(Matrix().apply { setTranslate(w / 2, w / 2) }) }
+        c.drawPath(rim, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE; strokeWidth = w
+            shader = LinearGradient(0f, 0f, 0f, f, Color.argb(170, 255, 255, 255), Color.argb(40, 255, 255, 255), Shader.TileMode.CLAMP)
+        })
     }
 
     private fun render(d: Drawable, px: Int): ImageBitmap {
@@ -178,6 +201,7 @@ object IPhoneIcons {
             d.setBounds(0, 0, px, px)
             d.draw(c)
         }
+        gloss(c, px)
         return bmp.asImageBitmap()
     }
 }

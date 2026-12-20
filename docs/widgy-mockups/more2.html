@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:940px;height:1060px;font-family:-apple-system,"SF Pro Text","Helvetica Neue",sans-serif;color:#fff;padding:40px 44px;background:#101218}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:34px 26px}
+.w{width:190px;height:190px;border-radius:42px;overflow:hidden;position:relative;padding:18px;background:rgba(255,255,255,.07);border:.5px solid rgba(255,255,255,.14)}
+.wide{width:406px;grid-column:span 2}
+.cap{font-size:15px;font-weight:600;margin-top:12px}.sub{font-size:12px;color:rgba(255,255,255,.6);margin-top:3px;line-height:1.4}
+.dim{color:rgba(255,255,255,.55)}.k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.dots{display:grid;gap:3px}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.1)}.dots i.on{background:#fff}
+.snake{display:grid;grid-template-columns:repeat(12,1fr);gap:2px}.snake i{aspect-ratio:1;border-radius:2px;background:rgba(255,255,255,.06)}
+.snake i.s{background:#30D158}.snake i.h{background:#7CFF9B}.snake i.f{background:#FF453A;border-radius:50%}
+</style></head><body>
+<div class="row">
+ <div>
+  <div class="w" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;background:#0c0c0e">
+   <div style="display:flex;gap:6px">
+    <div class="fl">0</div><div class="fl">2</div><div style="font-size:30px;align-self:center" class="dim">:</div><div class="fl">0</div><div class="fl">1</div>
+   </div><div class="k">PM · Sunday</div>
+  </div>
+  <div class="cap">10. Flip clock</div><div class="sub">A split-flap clock. The cards flip over with a click when the minute changes.</div>
+ </div>
+ <div>
+  <div class="w" style="padding:14px"><div id="life" class="life"></div></div>
+  <div class="cap">11. Life</div><div class="sub">Conway's Game of Life, slowly evolving. A calm moving pattern; tap to reseed.</div>
+ </div>
+ <div>
+  <div class="w" style="padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between">
+   <div class="k">Devices</div>
+   <div class="dv"><span>Fold 7</span><div class="bar"><i style="width:82%"></i></div><b>82%</b></div>
+   <div class="dv"><span>Buds</span><div class="bar"><i style="width:46%"></i></div><b>46%</b></div>
+   <div class="dv"><span>Watch</span><div class="bar"><i style="width:19%;background:#FF9F0A"></i></div><b>19%</b></div>
+  </div>
+  <div class="cap">12. Devices battery</div><div class="sub">Battery of the phone and connected Bluetooth gear like earbuds and watch.</div>
+ </div>
+ <div>
+  <div class="w" style="padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between">
+   <div class="k">Data · December</div>
+   <div><span style="font-size:34px;font-weight:300">18.4</span><span class="dim"> GB mobile</span></div>
+   <div><div class="bar" style="height:8px"><i style="width:61%;background:#0A84FF"></i></div>
+   <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px" class="dim"><span>Today 640 MB</span><span>Wi-Fi 92 GB</span></div></div>
+  </div>
+  <div class="cap">13. Data usage</div><div class="sub">Mobile and Wi-Fi data used this month and today.</div>
+ </div>
+
+ <div>
+  <div class="w" style="padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between">
+   <div class="k">Air · UV</div>
+   <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:40px;font-weight:300">32</span><span style="color:#30D158;font-size:14px;font-weight:600">Good air</span></div>
+   <div><div style="height:6px;border-radius:3px;background:linear-gradient(90deg,#30D158,#FFD60A,#FF9F0A,#FF453A,#BF5AF2);position:relative"><div style="position:absolute;left:14%;top:-4px;width:14px;height:14px;border-radius:7px;background:#fff;border:3px solid #101218"></div></div>
+   <div style="font-size:12px;margin-top:10px"><b>UV 2</b> <span class="dim">· low, peaks at 1 PM</span></div></div>
+  </div>
+  <div class="cap">14. Air &amp; UV</div><div class="sub">Air quality and today's UV index for where you are.</div>
+ </div>
+ <div>
+  <div class="w" style="padding:16px">
+   <div class="k" style="margin-bottom:10px">This week</div>
+   <div class="hb"><span>Gym</span><i class="d"></i><i class="d"></i><i></i><i class="d"></i><i></i><i class="d"></i><i class="t"></i></div>
+   <div class="hb"><span>Read</span><i class="d"></i><i></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="t"></i></div>
+   <div class="hb"><span>No sugar</span><i class="d"></i><i class="d"></i><i class="d"></i><i></i><i></i><i class="d"></i><i class="t"></i></div>
+   <div style="font-size:11px;margin-top:10px" class="dim">Tap today's dot to tick it</div>
+  </div>
+  <div class="cap">15. Habits</div><div class="sub">Up to three habits with a dot per day this week. One tap ticks today.</div>
+ </div>
+ <div>
+  <div class="w" style="padding:16px;display:flex;flex-direction:column;justify-content:space-between">
+   <div style="display:flex;justify-content:space-between"><span class="k">Water</span><span class="dim" style="font-size:12px">5 / 8</span></div>
+   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+    <div style="height:40px;border-radius:8px 8px 12px 12px;background:#64D2FF"></div><div style="height:40px;border-radius:8px 8px 12px 12px;background:#64D2FF"></div><div style="height:40px;border-radius:8px 8px 12px 12px;background:#64D2FF"></div><div style="height:40px;border-radius:8px 8px 12px 12px;background:#64D2FF"></div><div style="height:40px;border-radius:8px 8px 12px 12px;background:#64D2FF"></div><div style="height:40px;border-radius:8px 8px 12px 12px;background:rgba(255,255,255,.1)"></div><div style="height:40px;border-radius:8px 8px 12px 12px;background:rgba(255,255,255,.1)"></div><div style="height:40px;border-radius:8px 8px 12px 12px;background:rgba(255,255,255,.1)"></div>
+   </div>
+   <div style="font-size:11px" class="dim">Tap to add a glass</div>
+  </div>
+  <div class="cap">16. Water</div><div class="sub">Glasses of water today. Tap to add one; resets at midnight.</div>
+ </div>
+ <div></div>
+
+ <div class="wide">
+  <div class="w wide" style="padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between">
+   <span class="k">Word of the day</span>
+   <div><span style="font:400 34px Georgia,serif">sonder</span> <span class="dim" style="font-size:14px;font-style:italic">noun</span></div>
+   <div style="font-size:14px;line-height:1.4" class="dim">The sudden sense that every passer-by lives a life as vivid and complex as your own.</div>
+  </div>
+  <div class="cap">17. Word of the day</div><div class="sub">A new uncommon word each morning, with its meaning.</div>
+ </div>
+ <div class="wide">
+  <div class="w wide" style="padding:18px 22px">
+   <div style="display:flex;justify-content:space-between;align-items:baseline"><div><span class="k">Bitcoin</span><div style="font-size:30px;font-weight:300;margin-top:4px">$97,412</div></div><span style="color:#30D158;font-weight:600">+2.4% today</span></div>
+   <svg width="362" height="70" viewBox="0 0 362 70" style="margin-top:8px"><polyline fill="none" stroke="#30D158" stroke-width="2" points="0,52 20,48 40,55 60,44 80,46 100,38 120,42 140,30 160,34 180,26 200,31 220,22 240,28 260,18 280,24 300,14 320,19 340,10 362,12"/></svg>
+  </div>
+  <div class="cap">18. Price ticker</div><div class="sub">A coin or stock you pick, with today's line. Prices only, no trading. (Placeholder numbers.)</div>
+ </div>
+</div>
+<style>
+.fl{width:34px;height:52px;border-radius:7px;background:#232327;font-size:36px;font-weight:500;display:flex;align-items:center;justify-content:center;position:relative}
+.fl:after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#0c0c0e}
+.life{display:grid;grid-template-columns:repeat(16,1fr);gap:2px}.life i{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.05)}.life i.a{background:#BF5AF2}
+.dv{display:grid;grid-template-columns:44px 1fr 34px;align-items:center;gap:8px;font-size:12px}.dv b{font-weight:500;text-align:right}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.bar i{display:block;height:100%;background:#30D158;border-radius:3px}
+.hb{display:grid;grid-template-columns:54px repeat(7,1fr);align-items:center;gap:4px;font-size:11px;margin-bottom:9px}.hb i{width:12px;height:12px;border-radius:6px;background:rgba(255,255,255,.1)}.hb i.d{background:#FF9F0A}.hb i.t{border:1.5px solid #FF9F0A;background:none}
+</style>
+<script>
+const L=document.getElementById("life");let seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
+for(let i=0;i<256;i++){const c=document.createElement("i");if(r()<.3)c.className="a";L.appendChild(c)}
+</script>
+</body></html>

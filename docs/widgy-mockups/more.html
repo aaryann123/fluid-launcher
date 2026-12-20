@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:940px;height:1060px;font-family:-apple-system,"SF Pro Text","Helvetica Neue",sans-serif;color:#fff;padding:40px 44px;background:#101218}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:34px 26px}
+.w{width:190px;height:190px;border-radius:42px;overflow:hidden;position:relative;padding:18px;background:rgba(255,255,255,.07);border:.5px solid rgba(255,255,255,.14)}
+.wide{width:406px;grid-column:span 2}
+.cap{font-size:15px;font-weight:600;margin-top:12px}.sub{font-size:12px;color:rgba(255,255,255,.6);margin-top:3px;line-height:1.4}
+.dim{color:rgba(255,255,255,.55)}.k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.dots{display:grid;gap:3px}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.1)}.dots i.on{background:#fff}
+.snake{display:grid;grid-template-columns:repeat(12,1fr);gap:2px}.snake i{aspect-ratio:1;border-radius:2px;background:rgba(255,255,255,.06)}
+.snake i.s{background:#30D158}.snake i.h{background:#7CFF9B}.snake i.f{background:#FF453A;border-radius:50%}
+</style></head><body>
+<div class="row">
+ <div>
+  <div class="w" style="background:#000;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px">
+   <div id="dc" class="dots"></div><div class="k" style="letter-spacing:.3em">sun · 20 dec</div>
+  </div>
+  <div class="cap">1. Dot clock</div><div class="sub">The time in dot-matrix digits, Nothing-phone style. Pure black, nothing else.</div>
+ </div>
+ <div>
+  <div class="w" style="padding:16px 14px">
+   <div class="k">Sun</div>
+   <svg width="162" height="96" viewBox="0 0 162 96" style="margin-top:6px">
+    <path d="M8 86 Q81 -20 154 86" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-dasharray="3 4"/>
+    <path d="M8 86 Q50 10 92 34" fill="none" stroke="#FFD60A" stroke-width="2.5"/>
+    <line x1="0" y1="86" x2="162" y2="86" stroke="rgba(255,255,255,.25)"/>
+    <circle cx="96" cy="33" r="9" fill="#FFD60A"/><circle cx="96" cy="33" r="15" fill="rgba(255,214,10,.18)"/>
+   </svg>
+   <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:4px"><span>↑ 7:14</span><span class="dim">2h 51m left</span><span>↓ 4:52</span></div>
+  </div>
+  <div class="cap">2. Sun arc</div><div class="sub">Where the sun is in today's sky, with sunrise, sunset and daylight left.</div>
+ </div>
+ <div>
+  <div class="w" style="padding:16px">
+   <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px"><span class="k">Snake</span><span class="dim">12 · best 31</span></div>
+   <div id="sn" class="snake"></div>
+  </div>
+  <div class="cap">3. Snake</div><div class="sub">A tiny playable Snake. Tap a side to turn; it pauses when you leave.</div>
+ </div>
+ <div>
+  <div class="w" style="padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between">
+   <div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:12px" class="dim">Here</div><div style="font-size:26px;font-weight:300">2:01 PM</div></div><div style="width:12px;height:12px;border-radius:6px;background:#FFD60A"></div></div>
+   <div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:12px" class="dim">Tokyo · +17h</div><div style="font-size:26px;font-weight:300">7:01 AM</div></div><div style="width:12px;height:12px;border-radius:6px;background:#5E5CE6"></div></div>
+  </div>
+  <div class="cap">4. World clock</div><div class="sub">Two cities you pick, with a sun or moon dot so you know if they're awake.</div>
+ </div>
+
+ <div>
+  <div class="w" style="background:#FFE27A;border:0;color:#2b2300;padding:20px;transform:rotate(-2deg)">
+   <div style="font:600 18px 'Marker Felt','Chalkboard SE',sans-serif;line-height:1.35">call the landlord<br>buy oat milk<br>gym 6pm ✓</div>
+  </div>
+  <div class="cap">5. Sticky note</div><div class="sub">A note you type straight onto the home screen. Tap to edit, no app.</div>
+ </div>
+ <div>
+  <div class="w" style="padding:16px">
+   <div class="k">Notifications</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+    <div style="display:flex;align-items:center;gap:8px"><div style="width:30px;height:30px;border-radius:9px;background:#4A154B"></div><b style="font-size:20px;font-weight:500">4</b></div>
+    <div style="display:flex;align-items:center;gap:8px"><div style="width:30px;height:30px;border-radius:9px;background:#EA4335"></div><b style="font-size:20px;font-weight:500">12</b></div>
+    <div style="display:flex;align-items:center;gap:8px"><div style="width:30px;height:30px;border-radius:9px;background:#34C759"></div><b style="font-size:20px;font-weight:500">2</b></div>
+    <div style="display:flex;align-items:center;gap:8px"><div style="width:30px;height:30px;border-radius:9px;background:#25D366"></div><b style="font-size:20px;font-weight:500">7</b></div>
+   </div>
+   <div style="font-size:11px;margin-top:12px" class="dim">Tap one to open it</div>
+  </div>
+  <div class="cap">6. Unread counts</div><div class="sub">The four apps with the most unread notifications and their counts.</div>
+ </div>
+ <div class="wide">
+  <div class="w wide" style="padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between">
+   <div style="display:flex;justify-content:space-between"><span class="k">On this day</span><span class="k">1951</span></div>
+   <div style="font-size:19px;font-weight:500;line-height:1.3">Engineers at the Idaho reactor EBR-I light four bulbs with nuclear electricity, the first time ever.</div>
+   <div style="font-size:12px" class="dim">Wikipedia · tap to read · swipe for another</div>
+  </div>
+  <div class="cap">7. On this day</div><div class="sub">One event from history on today's date, from Wikipedia. Changes daily.</div>
+ </div>
+
+ <div class="wide">
+  <div class="w wide" style="padding:18px 22px">
+   <div style="display:flex;justify-content:space-between;align-items:baseline"><div><span style="font-size:30px;font-weight:300">6,482</span> <span class="dim" style="font-size:13px">steps · 4.6 km</span></div><span class="k">Goal 8,000</span></div>
+   <div id="st" style="display:flex;align-items:flex-end;gap:5px;height:84px;margin-top:14px"></div>
+   <div style="display:flex;justify-content:space-between;font-size:10px;margin-top:6px" class="dim"><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div>
+  </div>
+  <div class="cap">8. Steps</div><div class="sub">Today's steps by hour from Samsung Health (through Health Connect), with your goal.</div>
+ </div>
+ <div class="wide">
+  <div class="w wide" style="padding:18px 22px;display:flex;gap:18px;align-items:center">
+   <div style="width:118px;height:118px;border-radius:18px;flex:none;background:linear-gradient(140deg,#1d3b5a,#0b1320)"></div>
+   <div style="flex:1;font-size:17px;line-height:1.45">
+    <div class="dim" style="font-size:15px">I've been watching you from afar</div>
+    <div style="font-weight:600;font-size:19px">and every song sounds like it's yours</div>
+    <div class="dim" style="font-size:15px">so I keep the radio on</div>
+   </div>
+  </div>
+  <div class="cap">9. Lyrics</div><div class="sub">The current line of the song playing in Raaga, scrolling in time. (Placeholder words.)</div>
+ </div>
+</div>
+<script>
+const F={0:["111","101","101","101","111"],1:["010","110","010","010","111"],2:["111","001","111","100","111"],3:["111","001","111","001","111"],4:["101","101","111","001","001"],5:["111","100","111","001","111"],6:["111","100","111","101","111"],7:["111","001","001","001","001"],8:["111","101","111","101","111"],9:["111","101","111","001","111"],":":["0","1","0","1","0"]};
+const t="2:01".split(""),cols=[];t.forEach((c,i)=>{F[c][0].split("").forEach((_,x)=>cols.push(F[c].map(r=>r[x])));if(i<t.length-1)cols.push(["0","0","0","0","0"])});
+const dc=document.getElementById("dc");dc.style.gridTemplateColumns=`repeat(${cols.length},7px)`;dc.style.transform="scale(1.2)";dc.style.margin="18px 0 14px";
+for(let y=0;y<5;y++)for(const c of cols){const i=document.createElement("i");if(c[y]=="1")i.className="on";dc.appendChild(i)}
+const sn=document.getElementById("sn"),body=[[3,7],[4,7],[5,7],[6,7],[6,6],[6,5],[7,5],[8,5]],food=[9,2];
+for(let y=0;y<12;y++)for(let x=0;x<12;x++){const i=document.createElement("i");const k=body.findIndex(b=>b[0]==x&&b[1]==y);if(k==body.length-1)i.className="h";else if(k>=0)i.className="s";else if(food[0]==x&&food[1]==y)i.className="f";sn.appendChild(i)}
+const st=document.getElementById("st"),h=[0,0,2,8,30,62,40,20,55,70,35,48,25,60,90,40,12,5];
+h.forEach((v,i)=>{const d=document.createElement("div");d.style.cssText=`flex:1;height:${Math.max(v,3)}%;border-radius:3px;background:${i==13?'#30D158':'rgba(48,209,88,.45)'}`;st.appendChild(d)});
+</script>
+</body></html>

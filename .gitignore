@@ -26,4 +26,6 @@ node_modules/
 
 # Your own package -> glyph pairs (see Halo.kt)
 app/src/main/assets/glyph-map.txt
+# Your Daily Brief address (see Brief.kt)
+app/src/main/assets/brief-url.txt
 .superpowers/

@@ -199,6 +199,8 @@ class Widgets(private val activity: Activity) {
         // Wyze's small widget only opens the app: put the "Add Wyze widget" card back so the one with a button goes there.
         val stale = iosHosted().filter { info(it)?.provider?.className == "com.wyze.widget.DeviceSmallWidget" }.map { "aw:$it" }.toSet()
         if (stale.isNotEmpty()) Store.iosWidgets.value = Store.iosWidgets.value.map { p -> p.map { if (it in stale) "wyze" else it } }
+        // The old widgets page is gone: its Gmail widget moves under Slack, in the iPhone home's stack.
+        if (Store.iosMail.value < 0) Store.widgets.value.firstOrNull { info(it.id)?.provider?.packageName == GMAIL_PKG }?.let { Store.iosMail.value = it.id }
         // Drop ids that were allocated but never placed (cancelled binds, process death mid-configure).
         val placed = Store.widgets.value.map { it.id }.toSet() + iosHosted()
         host.appWidgetIds.filter { it !in placed }.forEach(host::deleteAppWidgetId)
@@ -309,7 +311,8 @@ class Widgets(private val activity: Activity) {
 }
 
 /** Ids of real Android widgets placed on the iPhone home ("aw:<id>" in its widget lists). */
-fun iosHosted() = Store.iosWidgets.value.flatten().mapNotNull { it.removePrefix("aw:").takeIf { s -> s != it }?.toIntOrNull() }.toSet()
+fun iosHosted() = Store.iosWidgets.value.flatten().mapNotNull { it.removePrefix("aw:").takeIf { s -> s != it }?.toIntOrNull() }.toSet() +
+    listOf(Store.iosMail.value).filter { it >= 0 }
 
 private fun Context.dp(px: Int) = px / resources.displayMetrics.density
 

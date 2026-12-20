@@ -167,7 +167,8 @@ internal fun ClockWidget(side: Dp) {
 
 /** [hours]: the next 13 hourly temperatures from now; [rain]: the highest chance of rain among them (%); [rise]/[set]: "7:24". */
 internal data class Weather(val city: String, val temp: Int, val code: Int, val hi: Int, val lo: Int, val at: Long,
-    val hours: List<Float> = emptyList(), val rain: Int = 0, val rise: String = "", val set: String = "")
+    val hours: List<Float> = emptyList(), val rain: Int = 0, val rise: String = "", val set: String = "",
+    val riseMin: Int = -1, val setMin: Int = -1)
 
 private object WeatherCache { var last: Weather? = null }
 
@@ -177,7 +178,7 @@ internal fun weather(allowed: Boolean): State<Weather?> {
     val ctx = LocalContext.current
     return produceState(WeatherCache.last, allowed) {
         while (allowed) {
-            val fresh = WeatherCache.last?.takeIf { System.currentTimeMillis() - it.at < 30 * 60_000 && it.hours.isNotEmpty() }
+            val fresh = WeatherCache.last?.takeIf { System.currentTimeMillis() - it.at < 30 * 60_000 && it.hours.isNotEmpty() && it.riseMin >= 0 }
             val got = fresh ?: withContext(Dispatchers.IO) { runCatching { fetch(ctx) }.getOrNull() }?.also { WeatherCache.last = it }
             value = got ?: value
             delay(if (got == null) 60_000L else 30 * 60_000L) // no location or network yet: try again in a minute
@@ -219,7 +220,8 @@ private suspend fun fetch(ctx: Context): Weather? {
         if (DateFormat.is24HourFormat(ctx)) t else "${(t.take(2).toInt() + 11) % 12 + 1}${t.drop(2)}" }
     return Weather(city, cur.getDouble("temperature_2m").toInt(), cur.getInt("weather_code"),
         daily.getJSONArray("temperature_2m_max").getDouble(0).toInt(), daily.getJSONArray("temperature_2m_min").getDouble(0).toInt(), System.currentTimeMillis(),
-        temps, rain, clock("sunrise"), clock("sunset"))
+        temps, rain, clock("sunrise"), clock("sunset"),
+        minutesOf(daily.getJSONArray("sunrise").getString(0).substringAfter('T')), minutesOf(daily.getJSONArray("sunset").getString(0).substringAfter('T')))
 }
 
 /** WMO weather codes, as Open-Meteo reports them. */
@@ -301,7 +303,7 @@ internal fun ScreenTimeWidget(w: Dp, h: Dp) {
     }
 }
 
-// ---------- Lumen quote: a new line on every tap ----------
+// ---------- Lumen quote: the next line on every tap ----------
 
 private data class Line(val text: String, val who: String, val film: String, val villain: Boolean)
 
@@ -316,12 +318,14 @@ internal fun QuoteWidget(w: Dp, h: Dp) {
     val ctx = LocalContext.current
     val all = remember { lines(ctx) }
     if (all.isEmpty()) return
-    val i = Store.quote.value.mod(all.size)
+    // Store.quote counts taps; a fixed shuffle maps them to lines, so every line shows once before any repeats.
+    val order = remember(all.size) { all.indices.shuffled(kotlin.random.Random(7)) }
+    val i = order[Store.quote.value.mod(all.size)]
     val u = (h / 150).value
     Box(
         Modifier.size(w, h).clip(RoundedCornerShape(h * 0.22f)).background(Color.Black.copy(alpha = 0.35f))
             .clickable(androidx.compose.foundation.interaction.MutableInteractionSource(), null) {
-                Store.quote.value = (i + 1 + kotlin.random.Random.nextInt(all.size - 1)).mod(all.size) // any other line
+                Store.quote.value = Store.quote.value + 1
             }
             .padding(horizontal = (18 * u).dp, vertical = (14 * u).dp),
     ) {

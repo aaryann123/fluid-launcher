@@ -2,6 +2,11 @@
 
 package app.fluid.launcher
 
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.drawscope.scale
@@ -528,7 +533,7 @@ internal fun IPhoneWidgets(m: IosMetrics, page: Int, widgets: Widgets) {
                 "battery" -> BatteryWidget(side)
                 "clock" -> ClockWidget(side)
                 "raaga" -> MusicWidget(wideW, side)
-                "slack" -> SlackWidget(wideW, side)
+                "slack" -> SlackStack(wideW, side, widgets)
                 "screentime" -> ScreenTimeWidget(wideW, side)
                 "quote" -> QuoteWidget(wideW, side)
                 "terminal" -> TerminalWidget(side)
@@ -539,6 +544,13 @@ internal fun IPhoneWidgets(m: IosMetrics, page: Int, widgets: Widgets) {
                 "year" -> YearWidget(side)
                 "rings" -> RingsWidget(side)
                 "forecast" -> ForecastWidget(wideW, side)
+                "sun" -> SunWidget(side)
+                "habits" -> HabitsWidget(side)
+                "timer" -> TimerWidget(side)
+                "brief" -> BriefWidget(side)
+                "india" -> IndiaClock(side)
+                "optimize" -> OptimizeWidget(side)
+                "family" -> FamilyWidget(wideW, side)
                 else -> w.id.removePrefix("aw:").toIntOrNull()?.let { HostedWidget(it, side, widgets) }
             }
         }
@@ -616,15 +628,64 @@ internal fun AddWyze(side: Dp, widgets: Widgets) {
 
 /** A bound Android widget, shown at the small widget size. Long-press re-runs its setup if it has one. */
 @Composable
-internal fun HostedWidget(id: Int, side: Dp, widgets: Widgets) {
+internal fun HostedWidget(id: Int, side: Dp, widgets: Widgets, w: Dp = side) {
     val gen = widgets.generation
     val v = remember(id, gen) { widgets.view(id) } ?: return
     val dp = side.value.roundToInt()
-    LaunchedEffect(v, dp) { v.reportSize(listOf(dp), dp) }
+    LaunchedEffect(v, dp) { v.reportSize(listOf(w.value.roundToInt()), dp) }
     DisposableEffect(v) {
         v.onLongPress = { if (widgets.canReconfigure(id)) widgets.reconfigure(id) }
         onDispose { v.onLongPress = null }
     }
     // The view is cached across re-layouts, so take it off its old parent before showing it here.
-    androidx.compose.ui.viewinterop.AndroidView({ (v.parent as? android.view.ViewGroup)?.removeView(v); v }, Modifier.size(side))
+    androidx.compose.ui.viewinterop.AndroidView({ (v.parent as? android.view.ViewGroup)?.removeView(v); v }, Modifier.size(w, side))
+}
+
+internal const val GMAIL_PKG = "com.google.android.gm"
+
+/**
+ * Slack with your Gmail inbox stacked behind it, like an iPhone Smart Stack. The inbox scrolls by itself, so the cards
+ * flip with a swipe up or down on the strip along the right edge (and anywhere on the Slack card).
+ */
+@Composable
+internal fun SlackStack(w: Dp, h: Dp, widgets: Widgets) {
+    var card by remember { mutableIntStateOf(0) }
+    var pulled by remember { mutableFloatStateOf(0f) }
+    val flip = with(LocalDensity.current) { 30.dp.toPx() }
+    val drag = Modifier.draggable(rememberDraggableState { pulled += it }, Orientation.Vertical, onDragStopped = {
+        if (kotlin.math.abs(pulled) > flip) card = 1 - card
+        pulled = 0f
+    })
+    val u = (h / 150).value
+    Box(Modifier.size(w, h).clip(RoundedCornerShape(h * 0.22f))) {
+        androidx.compose.animation.AnimatedContent(card, label = "stack", transitionSpec = {
+            val dir = if (targetState > initialState) 1 else -1
+            (androidx.compose.animation.slideInVertically { it * dir } + androidx.compose.animation.fadeIn()) togetherWith
+                (androidx.compose.animation.slideOutVertically { -it * dir } + androidx.compose.animation.fadeOut())
+        }) { c ->
+            if (c == 0) Box(drag) { SlackWidget(w, h) }
+            else Store.iosMail.value.takeIf { it >= 0 }?.let { HostedWidget(it, h, widgets, w) } ?: AddMail(w, h, widgets)
+        }
+        // The strip that flips the stack, with an iPhone-style indicator: a tall pill for the card showing.
+        Box(Modifier.align(Alignment.CenterEnd).size((22 * u).dp, h).then(drag)) {
+            Column(Modifier.align(Alignment.Center), verticalArrangement = Arrangement.spacedBy((3 * u).dp)) {
+                repeat(2) { i -> Box(Modifier.size((3 * u).dp, ((if (i == card) 10 else 3) * u).dp).clip(CircleShape).background(Color.White.copy(alpha = if (i == card) 0.9f else 0.3f))) }
+            }
+        }
+    }
+}
+
+/** Until Gmail's widget is set up: a card that adds it. */
+@Composable
+private fun AddMail(w: Dp, h: Dp, widgets: Widgets) {
+    val info = remember { Apps.launcherApps.profiles.flatMap { widgets.manager.getInstalledProvidersForProfile(it) }.firstOrNull { it.provider.packageName == GMAIL_PKG } }
+    val u = (h / 150).value
+    Column(
+        Modifier.size(w, h).background(Color.White.copy(alpha = 0.07f)).border(0.5.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(h * 0.22f))
+            .clickable { info?.let { i -> widgets.add(i) { id -> Store.iosMail.value = id } } },
+        verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(if (info == null) "Gmail has no widget" else "Add Gmail inbox", style = txt(15 * u, FontWeight.SemiBold))
+        Text("Tap, then pick your account", style = txt(11 * u, color = Color.White.copy(alpha = 0.55f)))
+    }
 }

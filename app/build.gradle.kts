@@ -40,5 +40,7 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0") // Life360 turns away clients whose TLS offers only http/1.1
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20250517") // Android's org.json is a stub in unit tests
 }

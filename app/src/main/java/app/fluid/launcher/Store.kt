@@ -87,9 +87,26 @@ object Store {
         { s -> JSONArray(s).let { a -> List(a.length(), a::getString) } },
         { l -> JSONArray(l).toString() })
     val iosWidgets = Pref("ios_widgets", listOf(listOf("battery", "toggles", "raaga"), listOf("slack", "clock", "wyze"), listOf("screentime", "quote"),
-        listOf("terminal", "bigdate", "timeline"), listOf("year", "rings", "forecast")),
+        listOf("terminal", "bigdate", "timeline"), listOf("year", "rings", "forecast"), listOf("sun", "habits", "timer", "brief"), listOf("india", "optimize", "family")),
         { s -> JSONArray(s).let { a -> List(a.length()) { i -> a.getJSONArray(i).let { p -> List(p.length(), p::getString) } } } },
         { l -> JSONArray(l.map { JSONArray(it) }).toString() })
+    val habits = Pref("habits", listOf("Gym", "Read", "Eat clean"), // the Habits widget's rows; long-press it to rename
+        { s -> JSONArray(s).let { a -> List(a.length(), a::getString) } },
+        { l -> JSONArray(l).toString() })
+    val habitTicks = Pref("habit_ticks", emptySet<String>(), // "row@2026-12-20", this week only
+        { s -> JSONArray(s).let { a -> List(a.length(), a::getString).toSet() } },
+        { l -> JSONArray(l.toList()).toString() })
+    val nightOn = str("night_on", "") // the night (its start date) Do Not Disturb was last switched on for
+    val life360Token = str("life360_token", "") // from life360.com's LIFE360_AUTH_TOKEN cookie (see Family.kt)
+    val life360Circles = str("life360_circles", "") // circle ids, comma-separated: Life360 rations the call that lists them
+    val life360Me = str("life360_me", "") // your own member id, left off the family card
+    val iosMail = Pref("ios_mail", -1, String::toInt, Int::toString) // the Gmail widget stacked under Slack (-1: not added yet)
+    val iosAddedOptimize = bool("ios_added_optimize", false) // phone health, added once beside the India clock
+    val iosAddedFamily = bool("ios_added_family", false) // the Life360 family card, added once next to the India clock
+    val iosAddedIndia = bool("ios_added_india", false) // the India clock, added once on a page of its own
+    val iosAddedBrief = bool("ios_added_brief", false) // the Daily Brief widget, added once next to the timer
+    val iosAddedTimer = bool("ios_added_timer", false) // the Glow ring timer, added once next to Habits
+    val iosAddedSun = bool("ios_added_sun", false) // Sun arc + Habits page added once to existing layouts
     val quote = Pref("ios_quote", 0, String::toInt, Int::toString) // Lumen line on the iPhone Quote widget
     val launches = Pref("launches", emptyMap(),
         { s -> JSONObject(s).let { o -> o.keys().asSequence().associateWith(o::getInt) } },

@@ -1,0 +1,46 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{width:1180px;height:560px;background:linear-gradient(160deg,#1b2236,#0a0c14);color:#fff;font-family:-apple-system,"Helvetica Neue",sans-serif;padding:26px 36px;display:grid;grid-template-columns:540px 540px;gap:26px 40px}
+.w{width:540px;height:170px;border-radius:38px;position:relative;overflow:hidden;background:#15171d;box-shadow:inset 0 0 0 .5px #fff3}
+h3{font-size:15px;margin:10px 0 2px}p{font-size:12px;color:#fff9;line-height:1.4}
+.cap{font-size:10px;font-weight:700;letter-spacing:.14em;color:#fff9}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700}
+</style></head><body>
+<!-- A map -->
+<div><div class="w" style="background:#1d2530">
+ <svg width="540" height="170" style="position:absolute;inset:0"><g stroke="#2c3644" stroke-width="7" fill="none"><path d="M0 120 C120 100 200 140 540 90"/><path d="M180 0 C200 60 160 120 210 170"/><path d="M380 0 L360 170"/></g><g stroke="#38475a" stroke-width="12" fill="none"><path d="M0 40 C150 60 300 20 540 50"/></g><rect x="60" y="70" width="50" height="30" fill="#24402f" rx="6"/><rect x="430" y="110" width="70" height="40" fill="#24402f" rx="6"/></svg>
+ <div style="position:absolute;left:150px;top:50px;text-align:center"><div class="av" style="width:44px;height:44px;background:#8E6CFF;border:3px solid #fff;font-size:18px">M</div><div style="font-size:10px;margin-top:3px;background:#000a;border-radius:8px;padding:1px 6px">Home</div></div>
+ <div style="position:absolute;left:330px;top:30px;text-align:center"><div class="av" style="width:44px;height:44px;background:#0A84FF;border:3px solid #fff;font-size:18px">D</div><div style="font-size:10px;margin-top:3px;background:#000a;border-radius:8px;padding:1px 6px">🚗 45 mph</div></div>
+ <div style="position:absolute;left:440px;top:84px;text-align:center"><div class="av" style="width:44px;height:44px;background:#FF375F;border:3px solid #fff;font-size:18px">S</div><div style="font-size:10px;margin-top:3px;background:#000a;border-radius:8px;padding:1px 6px">School</div></div>
+ <div class="cap" style="position:absolute;left:18px;top:14px;color:#fffc">FAMILY · 2m ago</div>
+</div><h3>A. Live map</h3><p>A real map (OpenStreetMap) zoomed to fit everyone, with each face pinned where they are and a label under it.</p></div>
+
+<!-- B faces -->
+<div><div class="w" style="padding:16px 20px">
+ <div class="cap">FAMILY</div>
+ <div style="display:flex;justify-content:space-around;margin-top:12px">
+  <div style="text-align:center;width:120px"><div class="av" style="width:62px;height:62px;margin:auto;background:#8E6CFF;box-shadow:0 0 0 3px #15171d,0 0 0 6px #30D158;font-size:24px">M</div><div style="font-size:13px;font-weight:600;margin-top:9px">Mom</div><div style="font-size:11px;color:#30D158">🏠 Home · 3h</div></div>
+  <div style="text-align:center;width:120px"><div class="av" style="width:62px;height:62px;margin:auto;background:#0A84FF;box-shadow:0 0 0 3px #15171d,0 0 0 6px #0A84FF;font-size:24px">D</div><div style="font-size:13px;font-weight:600;margin-top:9px">Dad</div><div style="font-size:11px;color:#64D2FF">🚗 45 mph</div></div>
+  <div style="text-align:center;width:120px"><div class="av" style="width:62px;height:62px;margin:auto;background:#FF375F;box-shadow:0 0 0 3px #15171d,0 0 0 6px #FF9F0A;font-size:24px">S</div><div style="font-size:13px;font-weight:600;margin-top:9px">Sis</div><div style="font-size:11px;color:#FF9F0A">🎓 School · 1h</div></div>
+ </div>
+</div><h3>B. Faces</h3><p>Big faces in a row with a coloured ring: green at home, blue driving, orange elsewhere, grey when unknown. Place under each.</p></div>
+
+<!-- C rich list -->
+<div><div class="w" style="padding:14px 20px;background:linear-gradient(160deg,#1a1530,#121218)">
+ <div style="display:flex;justify-content:space-between"><div class="cap" style="color:#B9A4FF">FAMILY</div><div style="font-size:10px;color:#fff8">updated 2m ago</div></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px">
+  <div style="background:#ffffff10;border-radius:18px;padding:10px"><div style="display:flex;align-items:center;gap:8px"><div class="av" style="width:30px;height:30px;background:#8E6CFF">M</div><b style="font-size:13px">Mom</b></div><div style="font-size:15px;margin-top:8px">🏠 Home</div><div style="font-size:10px;color:#fff8;margin-top:2px">since 3h · 🔋 80%</div></div>
+  <div style="background:#0A84FF33;border-radius:18px;padding:10px"><div style="display:flex;align-items:center;gap:8px"><div class="av" style="width:30px;height:30px;background:#0A84FF">D</div><b style="font-size:13px">Dad</b></div><div style="font-size:15px;margin-top:8px">🚗 Driving</div><div style="font-size:10px;color:#fff8;margin-top:2px">45 mph · 🔋 40%</div></div>
+  <div style="background:#ffffff10;border-radius:18px;padding:10px"><div style="display:flex;align-items:center;gap:8px"><div class="av" style="width:30px;height:30px;background:#FF375F">S</div><b style="font-size:13px">Sis</b></div><div style="font-size:15px;margin-top:8px">🎓 School</div><div style="font-size:10px;color:#fff8;margin-top:2px">since 1h · 🔋 62%</div></div>
+ </div>
+</div><h3>C. Tiles</h3><p>A tile per person: place with an icon, how long, and battery. The driving tile lights up blue.</p></div>
+
+<!-- D map + list -->
+<div><div class="w" style="display:flex">
+ <div style="width:220px;position:relative;background:#1d2530"><svg width="220" height="170" style="position:absolute"><g stroke="#2c3644" stroke-width="6" fill="none"><path d="M0 110 C80 90 140 130 220 80"/><path d="M90 0 C100 60 70 120 110 170"/></g></svg>
+  <div class="av" style="position:absolute;left:50px;top:50px;width:34px;height:34px;background:#8E6CFF;border:2px solid #fff">M</div><div class="av" style="position:absolute;left:130px;top:28px;width:34px;height:34px;background:#0A84FF;border:2px solid #fff">D</div><div class="av" style="position:absolute;left:150px;top:100px;width:34px;height:34px;background:#FF375F;border:2px solid #fff">S</div></div>
+ <div style="flex:1;padding:14px 18px;display:flex;flex-direction:column;justify-content:space-around">
+  <div style="display:flex;justify-content:space-between;font-size:13px"><span><b>Mom</b> <span style="color:#fff9">· Home</span></span><span style="color:#fff7">3h</span></div>
+  <div style="display:flex;justify-content:space-between;font-size:13px"><span><b>Dad</b> <span style="color:#64D2FF">· Driving 45 mph</span></span><span style="color:#fff7">now</span></div>
+  <div style="display:flex;justify-content:space-between;font-size:13px"><span><b>Sis</b> <span style="color:#fff9">· School</span></span><span style="color:#fff7">1h</span></div>
+ </div></div><h3>D. Map and list</h3><p>A small map on the left with everyone's faces, and the list on the right. The most like the Life360 app.</p></div>
+</body></html>

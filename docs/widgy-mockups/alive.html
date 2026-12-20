@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,"SF Pro Text","Helvetica Neue",sans-serif;color:#fff;padding:32px 40px;background:#101218}
+h1{font-size:18px;font-weight:600}p.lead{font-size:13px;color:rgba(255,255,255,.6);margin:4px 0 22px}
+.row{display:grid;grid-template-columns:repeat(3,190px);gap:30px 36px}
+.w{width:190px;height:190px;border-radius:42px;overflow:hidden;position:relative;background:rgba(255,255,255,.07);border:.5px solid rgba(255,255,255,.14)}
+canvas{display:block;width:190px;height:190px}
+.cap{font-size:15px;font-weight:600;margin-top:12px}.sub{font-size:12px;color:rgba(255,255,255,.6);margin-top:3px;line-height:1.4}
+</style></head><body>
+<h1>Widgets that are alive</h1><p class="lead">Moving, and they react to touch or to how you tilt the phone (iPhone widgets can't do this). Click or drag on them here to try.</p>
+<div class="row">
+ <div><div class="w"><canvas id="fish" width="380" height="380"></canvas></div><div class="cap">1. Aquarium</div><div class="sub">Little fish swim around. Tap the water to drop food and they race to it.</div></div>
+ <div><div class="w"><canvas id="lava" width="380" height="380"></canvas></div><div class="cap">2. Lava lamp</div><div class="sub">Glowing blobs that slowly merge and split. Tilt the phone and they drift with it.</div></div>
+ <div><div class="w"><canvas id="sand" width="380" height="380"></canvas></div><div class="cap">3. Falling sand</div><div class="sub">Coloured sand that pours and piles up. Tilt the phone and it slides; tap to pour more.</div></div>
+ <div><div class="w"><canvas id="marble" width="380" height="380"></canvas></div><div class="cap">4. Marble maze</div><div class="sub">Tilt the phone to roll the marble into the hole. A new maze every day.</div></div>
+ <div><div class="w"><canvas id="wrap" width="380" height="380"></canvas></div><div class="cap">5. Bubble wrap</div><div class="sub">Pop the bubbles with a buzz. They refill overnight.</div></div>
+ <div><div class="w"><canvas id="zen" width="380" height="380"></canvas></div><div class="cap">6. Zen garden</div><div class="sub">Drag your finger to rake patterns in the sand around a few stones.</div></div>
+</div>
+<script>
+const R=(a,b)=>a+Math.random()*(b-a);
+function ctx(id){const c=document.getElementById(id);const x=c.getContext("2d");x.scale(2,2);return [c,x]}
+// tilt simulation: a slow sway (the phone version uses the accelerometer)
+const tilt=()=>{const t=performance.now()/1000;return {x:Math.sin(t*.5)*.6,y:.5+Math.cos(t*.37)*.4}};
+
+// 1 aquarium
+{const [c,x]=ctx("fish");const fish=[...Array(5)].map((_,i)=>({x:R(30,160),y:R(40,150),a:R(0,6),s:R(.4,.8),c:["#FF9F0A","#FF375F","#64D2FF","#FFD60A","#30D158"][i]}));let food=[];
+ const bub=[...Array(8)].map(()=>({x:R(10,180),y:R(0,190),r:R(1,3)}));
+ c.onclick=e=>{const b=c.getBoundingClientRect();food.push({x:e.clientX-b.left,y:e.clientY-b.top})};
+ setInterval(()=>food.push({x:R(40,150),y:10}),6000);
+ (function f(){const g=x.createLinearGradient(0,0,0,190);g.addColorStop(0,"#0b3a5c");g.addColorStop(1,"#061a2b");x.fillStyle=g;x.fillRect(0,0,190,190);
+  x.fillStyle="#1f5c3a";for(let i=0;i<6;i++){x.beginPath();const bx=15+i*32;x.moveTo(bx,190);x.quadraticCurveTo(bx+Math.sin(performance.now()/700+i)*8,150,bx+4,120+i%2*20);x.lineWidth=4;x.strokeStyle="#2f7d4f";x.stroke()}
+  x.fillStyle="#c9b28a";x.fillRect(0,182,190,8);
+  bub.forEach(b=>{b.y-=.4;if(b.y<0){b.y=190;b.x=R(10,180)}x.strokeStyle="rgba(255,255,255,.35)";x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.stroke()});
+  food.forEach(p=>{p.y=Math.min(p.y+.3,178);x.fillStyle="#d9a066";x.beginPath();x.arc(p.x,p.y,2,0,7);x.fill()});
+  fish.forEach(F=>{let tgt=food[0];if(tgt){const d=Math.atan2(tgt.y-F.y,tgt.x-F.x);F.a+=Math.sin(d-F.a)*.08;F.v=1.6;if(Math.hypot(tgt.x-F.x,tgt.y-F.y)<6)food.shift()}else{F.a+=R(-.06,.06);F.v=F.s}
+   F.x+=Math.cos(F.a)*F.v;F.y+=Math.sin(F.a)*F.v*.6;if(F.x<15||F.x>175)F.a=Math.PI-F.a;if(F.y<20||F.y>165)F.a=-F.a;F.x=Math.max(15,Math.min(175,F.x));F.y=Math.max(20,Math.min(165,F.y));
+   const dir=Math.cos(F.a)>0?1:-1;x.save();x.translate(F.x,F.y);x.scale(dir,1);x.fillStyle=F.c;x.beginPath();x.ellipse(0,0,9,5,0,0,7);x.fill();x.beginPath();x.moveTo(-8,0);x.lineTo(-15,-5);x.lineTo(-15,5);x.fill();x.fillStyle="#000";x.beginPath();x.arc(5,-1.5,1.2,0,7);x.fill();x.restore()});
+  requestAnimationFrame(f)})()}
+
+// 2 lava lamp (metaballs on a coarse grid)
+{const [c,x]=ctx("lava");const b=[...Array(6)].map(()=>({x:R(40,150),y:R(30,170),vx:0,vy:R(-.4,.4),r:R(12,18),k:R(.3,.8),ph:R(0,6)}));const S=2;
+ (function f(){const T=tilt();x.fillStyle="#1a0a1f";x.fillRect(0,0,190,190);
+  b.forEach(o=>{const tt=performance.now()/1000;o.vy+=((95+Math.sin(tt*o.k+o.ph)*70)-o.y)*.0004+(T.y-.5)*.004;o.vx+=((95+Math.cos(tt*o.k*.7+o.ph)*45)-o.x)*.0002;o.vx+=T.x*.006;o.vx*=.98;o.vy*=.995;o.x+=o.vx;o.y+=o.vy;if(o.x<20||o.x>170)o.vx*=-1;if(o.y<15||o.y>175)o.vy*=-1});
+  for(let i=0;i<190;i+=S)for(let j=0;j<190;j+=S){let v=0;b.forEach(o=>v+=o.r*o.r/((i-o.x)**2+(j-o.y)**2+1));if(v>1){const k=Math.min(1,(v-1)/1.5);x.fillStyle=`rgb(${255},${Math.round(70+k*120)},${Math.round(60+k*40)})`;x.fillRect(i,j,S,S)}}
+  requestAnimationFrame(f)})()}
+
+// 3 falling sand
+{const [c,x]=ctx("sand");const N=63,C=3,g=[...Array(N)].map(()=>Array(N).fill(0));let hue=0,pour=true;
+ c.onclick=()=>pour=true;setInterval(()=>pour=!pour,4000);
+ (function f(){const T=tilt();if(pour)for(let k=0;k<3;k++){const px=Math.floor(N/2+R(-2,2));if(!g[2][px])g[2][px]=1+((hue+=.4)%360)}
+  const side=T.x>.2?1:T.x<-.2?-1:0;
+  for(let y=N-2;y>=0;y--)for(let xx=(side>0?N-1:0);side>0?xx>=0:xx<N;xx+=side>0?-1:1){const v=g[y][xx];if(!v)continue;
+   if(!g[y+1][xx]){g[y+1][xx]=v;g[y][xx]=0;continue}
+   const d=side||(Math.random()<.5?-1:1);for(const dd of [d,-d]){const nx=xx+dd;if(nx>=0&&nx<N&&!g[y+1][nx]){g[y+1][nx]=v;g[y][xx]=0;break}}}
+  x.fillStyle="#141418";x.fillRect(0,0,190,190);for(let y=0;y<N;y++)for(let xx=0;xx<N;xx++){const v=g[y][xx];if(v){x.fillStyle=`hsl(${v},80%,62%)`;x.fillRect(xx*C+1,y*C,C,C)}}
+  if(g[N-20].filter(Boolean).length>40)for(let y=0;y<N;y++)g[y].fill(0);
+  requestAnimationFrame(f)})()}
+
+// 4 marble maze
+{const [c,x]=ctx("marble");const W=[[20,20,170,20],[20,20,20,170],[170,20,170,170],[20,170,170,170],[20,62,120,62],[70,104,170,104],[20,140,110,140]];
+ let m={x:40,y:40,vx:0,vy:0};const hole={x:150,y:150};let win=0;
+ (function f(){const T=tilt();m.vx+=T.x*.08;m.vy+=(T.y-.5)*.12+.02;m.vx*=.97;m.vy*=.97;let nx=m.x+m.vx,ny=m.y+m.vy;
+  W.forEach(([a,b,cc,d])=>{if(b==d){if(Math.abs(ny-b)<8&&nx>a-4&&nx<cc+4){m.vy*=-.4;ny=m.y}}else{if(Math.abs(nx-a)<8&&ny>b-4&&ny<d+4){m.vx*=-.4;nx=m.x}}});
+  m.x=nx;m.y=ny;if(Math.hypot(m.x-hole.x,m.y-hole.y)<7){win=60;m={x:40,y:40,vx:0,vy:0}}
+  x.fillStyle="#2a1d14";x.fillRect(0,0,190,190);x.strokeStyle="#c8a274";x.lineWidth=5;x.lineCap="round";W.forEach(([a,b,cc,d])=>{x.beginPath();x.moveTo(a,b);x.lineTo(cc,d);x.stroke()});
+  x.fillStyle="#000";x.beginPath();x.arc(hole.x,hole.y,8,0,7);x.fill();
+  const g=x.createRadialGradient(m.x-2,m.y-2,1,m.x,m.y,7);g.addColorStop(0,"#fff");g.addColorStop(1,"#8a8f98");x.fillStyle=g;x.beginPath();x.arc(m.x,m.y,6,0,7);x.fill();
+  if(win-->0){x.fillStyle="#30D158";x.font="600 16px -apple-system";x.textAlign="center";x.fillText("In! ✓",95,100)}
+  requestAnimationFrame(f)})()}
+
+// 5 bubble wrap
+{const [c,x]=ctx("wrap");const B=[];for(let j=0;j<5;j++)for(let i=0;i<5;i++)B.push({x:27+i*34+(j%2)*0,y:27+j*34,p:0});
+ const pop=(px,py)=>B.forEach(b=>{if(!b.p&&Math.hypot(px-b.x,py-b.y)<15)b.p=1});
+ c.onclick=e=>{const r=c.getBoundingClientRect();pop(e.clientX-r.left,e.clientY-r.top)};
+ setInterval(()=>{const u=B.filter(b=>!b.p);if(u.length)u[Math.floor(Math.random()*u.length)].p=1;else B.forEach(b=>b.p=0)},700);
+ (function f(){x.fillStyle="#dfe6ee";x.fillRect(0,0,190,190);B.forEach(b=>{if(b.p){x.strokeStyle="rgba(0,0,0,.12)";x.beginPath();x.arc(b.x,b.y,13,0,7);x.stroke();x.beginPath();x.moveTo(b.x-6,b.y-3);x.lineTo(b.x+5,b.y+4);x.stroke()}
+  else{const g=x.createRadialGradient(b.x-4,b.y-5,1,b.x,b.y,14);g.addColorStop(0,"#fff");g.addColorStop(1,"#b9c6d4");x.fillStyle=g;x.beginPath();x.arc(b.x,b.y,13,0,7);x.fill()}});requestAnimationFrame(f)})()}
+
+// 6 zen garden
+{const [c,x]=ctx("zen");const stones=[{x:60,y:70,r:16},{x:135,y:125,r:12},{x:120,y:55,r:7}];let path=[];let down=false;
+ const add=(px,py)=>path.push({x:px,y:py});
+ c.onmousedown=()=>down=true;c.onmouseup=()=>down=false;c.onmousemove=e=>{if(down){const r=c.getBoundingClientRect();add(e.clientX-r.left,e.clientY-r.top)}};
+ let t=0;(function f(){t+=.012;if(!down){add(95+Math.cos(t)*70*Math.cos(t*.37),95+Math.sin(t*1.3)*60);if(path.length>500)path.shift()}
+  x.fillStyle="#e7dcc6";x.fillRect(0,0,190,190);
+  stones.forEach(s=>{for(let k=1;k<=3;k++){x.strokeStyle="rgba(120,100,70,.35)";x.lineWidth=1.2;x.beginPath();x.arc(s.x,s.y,s.r+k*6,0,7);x.stroke()}});
+  for(let o=-6;o<=6;o+=3){x.strokeStyle="rgba(120,100,70,.4)";x.lineWidth=1;x.beginPath();path.forEach((p,i)=>{const q=path[i+1]||p;const a=Math.atan2(q.y-p.y,q.x-p.x)+Math.PI/2;const px=p.x+Math.cos(a)*o,py=p.y+Math.sin(a)*o;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+  stones.forEach(s=>{const g=x.createRadialGradient(s.x-s.r/3,s.y-s.r/3,1,s.x,s.y,s.r);g.addColorStop(0,"#8d8a84");g.addColorStop(1,"#3d3b37");x.fillStyle=g;x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()});
+  requestAnimationFrame(f)})()}
+</script>
+</body></html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:940px;height:780px;font-family:-apple-system,"SF Pro Text","Helvetica Neue",sans-serif;color:#fff;padding:36px 44px;background:#101218}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 26px}
+.w{width:190px;height:190px;border-radius:42px;overflow:hidden;position:relative;background:rgba(255,255,255,.07);border:.5px solid rgba(255,255,255,.14)}
+.lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.45);margin:4px 0 8px}
+.cap{font-size:15px;font-weight:600;margin-top:12px}.sub{font-size:12px;color:rgba(255,255,255,.6);margin-top:3px;line-height:1.4}
+.c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.num{font-weight:200;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.dim{color:rgba(255,255,255,.55)}
+</style></head><body>
+<div class="row">
+ <div class="lab">Ready · 2:30</div><div class="lab"></div><div class="lab"></div><div class="lab"></div>
+
+ <!-- A: glow ring -->
+ <div class="w"><svg width="190" height="190" style="position:absolute"><defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9F0A"/><stop offset="1" stop-color="#FF375F"/></linearGradient></defs>
+  <circle cx="95" cy="95" r="70" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="12"/>
+  <circle cx="95" cy="95" r="70" fill="none" stroke="url(#ga)" stroke-width="12" stroke-linecap="round" stroke-dasharray="439.8 440" transform="rotate(-90 95 95)"/></svg>
+  <div class="c"><div class="num" style="font-size:44px">2:30</div><div style="font-size:11px" class="dim">▶ tap to start</div></div></div>
+ <!-- B: kitchen dial -->
+ <div class="w" style="background:#16161a"><svg id="dialA" width="190" height="190" style="position:absolute"></svg>
+  <div class="c"><div class="num" style="font-size:38px">2:30</div><div style="font-size:10px;letter-spacing:.2em" class="dim">TIMER</div></div></div>
+ <!-- C: sand dots -->
+ <div class="w" style="padding:18px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="num" style="font-size:30px">2:30</span><span style="font-size:11px" class="dim">▶ start</span></div>
+  <div id="sandA" style="display:grid;grid-template-columns:repeat(15,1fr);gap:3px;margin-top:12px"></div></div>
+ <!-- D: liquid fill -->
+ <div class="w" style="background:#0E2A3A"><div style="position:absolute;left:0;right:0;bottom:0;height:100%;background:linear-gradient(#36C2FF,#0A84FF)"></div>
+  <svg width="190" height="20" style="position:absolute;top:-6px"><path d="M0 10 Q24 0 48 10 T96 10 T144 10 T192 10 V20 H0Z" fill="#101218" opacity=".0"/></svg>
+  <div class="c" style="color:#00213A"><div class="num" style="font-size:52px;font-weight:300">2:30</div><div style="font-size:11px;font-weight:600;opacity:.7">TAP TO START</div></div></div>
+
+ <div class="lab" style="margin-top:14px">Running · 1:12 left</div><div></div><div></div><div></div>
+
+ <div class="w"><svg width="190" height="190" style="position:absolute"><defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9F0A"/><stop offset="1" stop-color="#FF375F"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="5"/></filter></defs>
+  <circle cx="95" cy="95" r="70" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="12"/>
+  <circle cx="95" cy="95" r="70" fill="none" stroke="url(#gb)" stroke-width="12" stroke-linecap="round" stroke-dasharray="211 440" transform="rotate(-90 95 95)" filter="url(#glow)" opacity=".6"/>
+  <circle cx="95" cy="95" r="70" fill="none" stroke="url(#gb)" stroke-width="12" stroke-linecap="round" stroke-dasharray="211 440" transform="rotate(-90 95 95)"/></svg>
+  <div class="c"><div class="num" style="font-size:44px">1:12</div><div style="font-size:11px" class="dim">❚❚ of 2:30</div></div></div>
+ <div class="w" style="background:#16161a"><svg id="dialB" width="190" height="190" style="position:absolute"></svg>
+  <div class="c"><div class="num" style="font-size:38px">1:12</div><div style="font-size:10px;letter-spacing:.2em;color:#FF9F0A">RUNNING</div></div></div>
+ <div class="w" style="padding:18px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="num" style="font-size:30px">1:12</span><span style="font-size:11px" class="dim">❚❚ pause</span></div>
+  <div id="sandB" style="display:grid;grid-template-columns:repeat(15,1fr);gap:3px;margin-top:12px"></div></div>
+ <div class="w" style="background:#0E2A3A"><div style="position:absolute;left:0;right:0;bottom:0;height:48%;background:linear-gradient(#36C2FF,#0A84FF)"></div>
+  <svg width="190" height="24" viewBox="0 0 190 24" style="position:absolute;bottom:calc(48% - 12px)"><path d="M0 12 Q24 2 48 12 T96 12 T144 12 T192 12 V24 H0Z" fill="#36C2FF"/></svg>
+  <div class="c"><div class="num" style="font-size:52px;font-weight:300">1:12</div><div style="font-size:11px;font-weight:600;opacity:.7">❚❚ TAP TO PAUSE</div></div></div>
+
+ <div><div class="cap">A. Glow ring</div><div class="sub">A thick orange-to-pink ring that drains as it counts down, with a soft glow.</div></div>
+ <div><div class="cap">B. Kitchen dial</div><div class="sub">Tick marks round the edge like an egg timer; lit ticks are the time left.</div></div>
+ <div><div class="cap">C. Sand dots</div><div class="sub">150 dots, one per second, that go dark one by one like falling sand.</div></div>
+ <div><div class="cap">D. Water level</div><div class="sub">The card is full of water that drains, with a wavy surface, as time runs out.</div></div>
+</div>
+<script>
+function dial(id,left){const s=document.getElementById(id);let h="";for(let i=0;i<60;i++){const a=(i/60)*2*Math.PI-Math.PI/2,big=i%5==0,r1=big?70:75,r2=84;
+ const on=i<left*60;h+=`<line x1="${95+r1*Math.cos(a)}" y1="${95+r1*Math.sin(a)}" x2="${95+r2*Math.cos(a)}" y2="${95+r2*Math.sin(a)}" stroke="${on?'#FF9F0A':'rgba(255,255,255,.15)'}" stroke-width="${big?3:2}" stroke-linecap="round"/>`}
+ const a=left*2*Math.PI-Math.PI/2;h+=`<circle cx="${95+62*Math.cos(a)}" cy="${95+62*Math.sin(a)}" r="4" fill="#fff"/>`;s.innerHTML=h}
+dial("dialA",1);dial("dialB",72/150);
+function sand(id,left){const g=document.getElementById(id);for(let i=0;i<150;i++){const d=document.createElement("i");
+ d.style.cssText=`aspect-ratio:1;border-radius:50%;background:${i>=150-left?'#FFD60A':'rgba(255,255,255,.08)'}`;g.appendChild(d)}}
+sand("sandA",150);sand("sandB",72);
+</script>
+</body></html>

@@ -25,6 +25,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -364,4 +368,216 @@ internal fun ForecastWidget(w: Dp, h: Dp) {
             (0..12 step 3).forEach { k -> Text(if (k == 0) "Now" else hourLabel((hr + k) % 24, h24), style = txt(10 * u, color = Dim)) }
         }
     }
+}
+
+// ---------- Sun arc: where the sun is in today's sky ----------
+
+/** "07:14" -> 434, or -1. */
+internal fun minutesOf(hhmm: String): Int = runCatching { hhmm.substringBefore(':').toInt() * 60 + hhmm.substringAfter(':').take(2).toInt() }.getOrDefault(-1)
+
+/** How far the sun is from sunrise (0) to sunset (1); -1 at night. */
+internal fun sunAlong(now: Int, rise: Int, set: Int): Float = if (now < rise || now > set || set <= rise) -1f else (now - rise) / (set - rise).toFloat()
+
+internal fun span(min: Int) = "${if (min >= 60) "${min / 60}h" else ""}${if (min % 60 > 0 || min < 60) " ${min % 60}m" else ""}".trim()
+
+private val Sun = Color(0xFFFFD60A)
+
+@Composable
+internal fun SunWidget(side: Dp) {
+    val ctx = LocalContext.current
+    var allowed by remember { mutableStateOf(ctx.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = it }
+    val wx by weather(allowed)
+    val now by minute()
+    val c = cal(now)
+    val m = c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE)
+    val u = (side / 150).value
+    Column(Modifier.glass(side, side).clickable(enabled = !allowed) { ask.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
+        .padding(horizontal = (14 * u).dp, vertical = (13 * u).dp)) {
+        val x = wx?.takeIf { it.riseMin >= 0 }
+        val t = x?.let { sunAlong(m, it.riseMin, it.setMin) } ?: -1f
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("SUN", style = txt(9.5f * u, FontWeight.Medium, Dim).copy(letterSpacing = 0.12.em))
+            Spacer(Modifier.weight(1f))
+            if (x != null) Text(when {
+                t >= 0f -> "${span(x.setMin - m)} left"
+                m < x.riseMin -> "rises in ${span(x.riseMin - m)}"
+                else -> "rises in ${span(24 * 60 - m + x.riseMin)}"
+            }, style = txt(10 * u, color = if (t >= 0f) Sun else Dim), maxLines = 1)
+        }
+        if (x == null) {
+            Spacer(Modifier.weight(1f))
+            Text(if (!allowed) "Tap to follow the sun where you are" else "Loading…", style = txt(12 * u, color = Dim))
+            return@Column
+        }
+        Canvas(Modifier.weight(1f).fillMaxWidth().padding(top = (6 * u).dp)) {
+            val base = size.height * 0.9f
+            val top = -size.height * 0.75f // control point above the box: the arc peaks near the top edge
+            fun at(f: Float) = Offset((1 - f) * (1 - f) * 0f + 2 * (1 - f) * f * size.width / 2 + f * f * size.width,
+                (1 - f) * (1 - f) * base + 2 * (1 - f) * f * top + f * f * base)
+            val arc = Path().apply { moveTo(0f, base); quadraticTo(size.width / 2, top, size.width, base) }
+            drawPath(arc, Color.White.copy(alpha = 0.2f), style = Stroke((1.5f * u).dp.toPx(),
+                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(3 * u * density, 4 * u * density))))
+            drawLine(Color.White.copy(alpha = 0.25f), Offset(0f, base), Offset(size.width, base), 1f)
+            if (t >= 0f) {
+                val done = Path().apply { moveTo(0f, base); var f = 0f; while (f < t) { f = minOf(t, f + 0.02f); at(f).let { lineTo(it.x, it.y) } } }
+                drawPath(done, Sun, style = Stroke((2.5f * u).dp.toPx(), cap = StrokeCap.Round))
+                val p = at(t)
+                drawCircle(Sun.copy(alpha = 0.18f), (15 * u).dp.toPx(), p)
+                drawCircle(Sun, (8 * u).dp.toPx(), p)
+            } else drawCircle(Color.White.copy(alpha = 0.35f), (5 * u).dp.toPx(), Offset(if (m < x.riseMin) 0f else size.width, base))
+        }
+        Row(Modifier.fillMaxWidth().padding(top = (4 * u).dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("↑ ${x.rise}", style = txt(11 * u))
+            Spacer(Modifier.weight(1f))
+            Text("↓ ${x.set}", style = txt(11 * u))
+        }
+    }
+}
+
+// ---------- Habits: a stack of two cards, this week's dots and the last 30 days as one score ----------
+
+/** The last seven days, oldest first, as "2026-12-20". */
+internal fun habitWeek(today: java.time.LocalDate): List<String> = (6 downTo 0).map { today.minusDays(it.toLong()).toString() }
+
+/** The last 30 days, oldest first. */
+internal fun habitMonth(today: java.time.LocalDate): List<String> = (29 downTo 0).map { today.minusDays(it.toLong()).toString() }
+
+/** Ticks or unticks [row] on [day]; ticks older than 30 days fall away. */
+internal fun toggleTick(ticks: Set<String>, row: Int, day: String, today: java.time.LocalDate): Set<String> {
+    val month = habitMonth(today).toSet()
+    val key = "$row@$day"
+    return ticks.filter { it.substringAfter('@') in month }.toSet().let { if (key in it) it - key else it + key }
+}
+
+/** Days ticked in the last 30, for each of [rows] habits. */
+internal fun habitCounts(ticks: Set<String>, rows: Int, today: java.time.LocalDate): List<Int> {
+    val month = habitMonth(today).toSet()
+    return List(rows) { r -> ticks.count { it.substringBefore('@') == "$r" && it.substringAfter('@') in month } }
+}
+
+private val HabitColors = listOf(Color(0xFFFF9F0A), Color(0xFF30D158), Color(0xFF64D2FF))
+
+private val Orange = Color(0xFFFF9F0A)
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+internal fun HabitsWidget(side: Dp) {
+    val now by minute()
+    val today = java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+    val week = habitWeek(today)
+    val names = Store.habits.value.filter { it.isNotBlank() }.take(3)
+    val ticks = Store.habitTicks.value
+    val view = LocalView.current
+    var editing by remember { mutableStateOf(false) }
+    val u = (side / 150).value
+    val dot = (12 * u).dp
+    var card by remember { mutableIntStateOf(0) } // 0 this week, 1 last 30 days
+    var pulled by remember { mutableFloatStateOf(0f) }
+    val flip = with(androidx.compose.ui.platform.LocalDensity.current) { 30.dp.toPx() }
+    // Like an iPhone Smart Stack: a vertical swipe on the widget flips between its two cards.
+    Box(Modifier.glass(side, side).combinedClickable(onLongClick = { editing = true }) { if (names.isEmpty()) editing = true }
+        .draggable(rememberDraggableState { pulled += it }, androidx.compose.foundation.gestures.Orientation.Vertical,
+            onDragStopped = { if (kotlin.math.abs(pulled) > flip) card = 1 - card; pulled = 0f })) {
+    androidx.compose.animation.AnimatedContent(card, label = "habit card", transitionSpec = {
+        val dir = if (targetState > initialState) 1 else -1
+        (androidx.compose.animation.slideInVertically { it * dir } + androidx.compose.animation.fadeIn()) togetherWith
+            (androidx.compose.animation.slideOutVertically { -it * dir } + androidx.compose.animation.fadeOut())
+    }) { c -> if (c == 1) HabitScore(names, ticks, today, u) else
+    Column(Modifier.fillMaxSize().padding(horizontal = (12 * u).dp, vertical = (13 * u).dp)) {
+        // Header and day letters share the dots' columns; the last column is today.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("THIS WEEK", style = txt(9.5f * u, FontWeight.Medium, Dim).copy(letterSpacing = 0.12.em), modifier = Modifier.weight(1f))
+        }
+        Row(Modifier.padding(top = (5 * u).dp)) {
+            week.forEach { d ->
+                Text(java.time.LocalDate.parse(d).dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, Locale.getDefault()),
+                    style = txt(8.5f * u, if (d == week.last()) FontWeight.Bold else FontWeight.Normal, if (d == week.last()) Orange else Dim),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.weight(1f))
+            }
+        }
+        if (names.isEmpty()) Text("Long-press to add habits", style = txt(11 * u, color = Dim), modifier = Modifier.padding(top = (8 * u).dp))
+        names.forEachIndexed { row, name ->
+            Spacer(Modifier.weight(1f))
+            Text(name, style = txt(10.5f * u, FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = (3 * u).dp, bottom = (2 * u).dp))
+            Row {
+                week.forEach { d ->
+                    val on = "$row@$d" in ticks
+                    Box(Modifier.weight(1f).height((16 * u).dp).clickable {
+                        view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                        Store.habitTicks.value = toggleTick(Store.habitTicks.value, row, d, today)
+                    }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(dot).clip(CircleShape).then(
+                            when {
+                                on -> Modifier.background(Orange)
+                                d == week.last() -> Modifier.border((1.5f * u).dp, Orange, CircleShape)
+                                else -> Modifier.background(Color.White.copy(alpha = 0.12f))
+                            }))
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.weight(1f))
+    }
+    }
+        // Which card: a tall pill for the one showing, like the iPhone stack's indicator.
+        Column(Modifier.align(Alignment.CenterEnd).padding(end = (5 * u).dp), verticalArrangement = Arrangement.spacedBy((3 * u).dp)) {
+            repeat(2) { i -> Box(Modifier.size((3 * u).dp, ((if (i == card) 10 else 3) * u).dp).clip(CircleShape).background(Color.White.copy(alpha = if (i == card) 0.9f else 0.3f))) }
+        }
+    }
+    if (editing) HabitNames(onDone = { editing = false })
+}
+
+/** The last 30 days as one score: every habit's check-ins over all possible ones, and a bar split by habit. */
+@Composable
+private fun HabitScore(names: List<String>, ticks: Set<String>, today: java.time.LocalDate, u: Float) {
+    val counts = habitCounts(ticks, names.size, today)
+    val total = 30 * names.size
+    val done = counts.sum()
+    Column(Modifier.fillMaxSize().padding(horizontal = (14 * u).dp, vertical = (13 * u).dp)) {
+        Text("LAST 30 DAYS", style = txt(9.5f * u, FontWeight.Medium, Dim).copy(letterSpacing = 0.12.em))
+        Spacer(Modifier.weight(1f))
+        Text(buildAnnotatedString {
+            append("${if (total == 0) 0 else (done * 100f / total).roundToInt()}")
+            withStyle(SpanStyle(fontSize = (16 * u).sp, color = Dim)) { append("%") }
+        }, style = txt(40 * u, FontWeight.ExtraLight))
+        Text("$done of $total check-ins", style = txt(10 * u, color = Dim))
+        Spacer(Modifier.weight(1f))
+        Row(Modifier.fillMaxWidth().height((8 * u).dp).clip(CircleShape), horizontalArrangement = Arrangement.spacedBy((2 * u).dp)) {
+            counts.forEachIndexed { i, n -> if (n > 0) Box(Modifier.weight(n.toFloat()).fillMaxHeight().background(HabitColors[i])) }
+            if (total - done > 0) Box(Modifier.weight((total - done).toFloat()).fillMaxHeight().background(Color.White.copy(alpha = 0.12f)))
+        }
+        Row(Modifier.fillMaxWidth().padding(top = (6 * u).dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            names.forEachIndexed { i, n -> Text("${n.substringBefore(' ')} ${counts[i]}", style = txt(9.5f * u, FontWeight.Medium, HabitColors[i]), maxLines = 1) }
+        }
+    }
+}
+
+/** Rename the three habits; a blank row hides it. */
+@Composable
+private fun HabitNames(onDone: () -> Unit) {
+    val start = Store.habits.value + List(3) { "" }
+    val names = remember { mutableStateListOf(start[0], start[1], start[2]) }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDone,
+        title = { Text("Habits") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Up to three. Leave one blank to hide it.", style = txt(13f, color = Dim))
+                names.forEachIndexed { i, n ->
+                    androidx.compose.material3.OutlinedTextField(n, { names[i] = it.take(14) }, Modifier.fillMaxWidth(),
+                        label = { Text("Habit ${i + 1}") }, singleLine = true)
+                }
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton({
+                // A renamed row keeps its ticks; ticks follow the row, not the name.
+                Store.habits.value = names.map { it.trim() }
+                onDone()
+            }) { Text("Save") }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onDone) { Text("Cancel") } },
+    )
 }

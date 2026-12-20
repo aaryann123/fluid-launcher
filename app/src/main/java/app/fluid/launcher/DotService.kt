@@ -16,7 +16,7 @@ object Dots {
 }
 
 /**
- * Notification access, used only to know which apps have something unread. Ongoing ones (music, navigation,
+ * Notification access, used to know which apps have something unread (and to spot repeat WhatsApp calls at night). Ongoing ones (music, navigation,
  * downloads) don't count, and neither do apps whose badges you've turned off in Samsung settings.
  */
 class DotService : NotificationListenerService() {
@@ -25,8 +25,8 @@ class DotService : NotificationListenerService() {
         Media.init(this) // notification access just arrived (or came back): media sessions are readable now
     }
     override fun onListenerDisconnected() { Dots.active = emptySet() }
-    override fun onNotificationPosted(sbn: StatusBarNotification?) = refresh()
-    override fun onNotificationRemoved(sbn: StatusBarNotification?) = refresh()
+    override fun onNotificationPosted(sbn: StatusBarNotification?) { sbn?.let { WhatsCalls.posted(this, it) }; refresh() }
+    override fun onNotificationRemoved(sbn: StatusBarNotification?) { sbn?.let(WhatsCalls::removed); refresh() }
     override fun onNotificationRankingUpdate(rankingMap: RankingMap?) = refresh()
 
     private fun refresh() {

@@ -3,9 +3,12 @@
 
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" xmlns:tools="http://schemas.android.com/tools" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
@@ -60,6 +63,27 @@
             </intent-filter>
         </activity>
 
+        <!-- Life360 sign-in on life360.com (see Family.kt). -->
+        <activity
+            android:name=".FamilySignIn"
+            android:exported="false"
+            android:label="Life360 sign-in"
+            android:theme="@style/Theme.Fluid.Brief" />
+
+        <!-- Daily Brief as an app of its own (see BriefActivity). -->
+        <activity
+            android:name=".BriefActivity"
+            android:exported="true"
+            android:icon="@mipmap/ic_brief"
+            android:label="Daily Brief"
+            android:taskAffinity="app.fluid.launcher.brief"
+            android:theme="@style/Theme.Fluid.Brief">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
         <!-- The "Fluid" entry in app lists opens settings (the home itself is reached with the home gesture). -->
         <activity
             android:name=".SettingsActivity"
@@ -98,6 +122,13 @@
             android:exported="false"
             android:taskAffinity="app.fluid.launcher.split"
             android:theme="@style/Theme.Fluid.Split" />
+
+        <!-- Do Not Disturb from 11 PM to 6 AM (see Night.kt); boot sets the alarms again. -->
+        <receiver android:name=".NightReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
         <service
             android:name=".DotService"

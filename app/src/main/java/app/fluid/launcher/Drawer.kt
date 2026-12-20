@@ -17,6 +17,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -144,6 +148,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.coroutines.cancellation.CancellationException
@@ -180,6 +185,9 @@ fun Drawer(ui: HomeState, travel: Float) {
         shown.filter { (launches[it.key] ?: 0) > 0 && it.key !in onHome }.sortedByDescending { launches[it.key] }.take(5)
     }
     val extras = Apps.extras
+    // The grid leaves out what the top row already shows, so no app appears twice.
+    val topShown = Store.topApps.value
+    val gridApps = remember(shown, top, topShown) { if (topShown) shown - top.toSet() else shown }
 
     // People: "call mom", "text sam", or just "mom". Looked up off the main thread, a beat after typing pauses.
     val ctx = LocalContext.current
@@ -230,13 +238,15 @@ fun Drawer(ui: HomeState, travel: Float) {
             }
         }
     }
-    // Enter: the top match, or the web when nothing matches.
-    fun go() = results.firstOrNull()?.let { open(it, null) } ?: run { if (searching) searchWeb(view, ui.query) }
+    // "18% of 240", "5 mi in km": an answer row above everything else; Enter copies it.
+    val answer = remember(ui.query) { calc(ui.query) }
+    // Enter: the answer, else the top match, else the web when nothing matches.
+    fun go() = answer?.let { copyAnswer(view, it) } ?: results.firstOrNull()?.let { open(it, null) } ?: run { if (searching) searchWeb(view, ui.query) }
 
     // Keyed on the query, not the results: launching bumps launch counts, which recomputes results. Waits for a
     // pause in typing, so passing through a single match on the way to a longer query ("cal" → "call mom") doesn't fire.
     LaunchedEffect(ui.query) {
-        if (searching && results.size == 1 && results[0] is AppEntry && Store.autoOpenMatch.value) {
+        if (searching && answer == null && results.size == 1 && results[0] is AppEntry && Store.autoOpenMatch.value) {
             delay(300)
             open(results[0], null)
         }
@@ -339,19 +349,25 @@ fun Drawer(ui: HomeState, travel: Float) {
             .background(if (ui.frosted) p.frost else p.sheet) // frosted: the blur carries most of the contrast
     ) {
         Column(
-            Modifier.align(Alignment.TopCenter).widthIn(max = 640.dp).fillMaxSize()
+            Modifier.align(Alignment.TopCenter).widthIn(max = if (Store.orbits.value && !searching) Dp.Infinity else 640.dp).fillMaxSize() // orbits use the whole width
                 .graphicsLayer { translationY = (1f - ui.drawer.value) * travel * 0.5f }
                 .windowInsetsPadding(WindowInsets.safeDrawing)
         ) {
             // Results grow upward from the search bar, so the best match sits right above the thumb.
-            if (!searching) AppGrid(ui, shown, ::open, Modifier.weight(1f).fillMaxWidth().nestedScroll(pullToClose)) else SearchGrid(ui, results, ::open, Modifier.weight(1f).fillMaxWidth().nestedScroll(pullToClose)) {
+            val orbits = Store.orbits.value
+            if (!searching && orbits) Orbits(
+                ui, shown, launches, ::open,
+                pull = { dy -> ui.drawer.snap((ui.drawer.value - dy / travel).coerceIn(0f, 1f)) },
+                release = { settle(it) },
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+            ) else if (!searching) AppGrid(ui, gridApps, ::open, Modifier.weight(1f).fillMaxWidth().nestedScroll(pullToClose)) else SearchGrid(ui, results, answer, ::open, Modifier.weight(1f).fillMaxWidth().nestedScroll(pullToClose)) {
                 searchWeb(view, ui.query)
             }
             // Pulling down here, or on the search bar, closes the drawer.
             val dragDrawer = rememberDraggableState { dy -> ui.drawer.snap((ui.drawer.value - dy / travel).coerceIn(0f, 1f)) }
             ui.pairFirst?.let { first -> PairBanner(ui, first) }
             AnimatedVisibility( // tucks away while typing so results get the room
-                Store.topApps.value && !searching && top.isNotEmpty(),
+                Store.topApps.value && !searching && !orbits && top.isNotEmpty(), // the inner orbit already holds them
                 enter = expandVertically() + fadeIn(),
                 exit = shrinkVertically() + fadeOut(),
             ) {
@@ -540,7 +556,7 @@ private fun middleRow(info: LazyListLayoutInfo): Int? {
  * The default web-search app if there is one; otherwise a Google results page in the default browser. With
  * several search apps and no default, ACTION_WEB_SEARCH would put an "Open with" chooser in the way every time.
  */
-private fun searchWeb(view: View, query: String) {
+internal fun searchWeb(view: View, query: String) {
     val search = Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, query)
     val handler = view.context.packageManager.resolveActivity(search, 0)?.activityInfo?.packageName
     if (handler != null && handler != "android" && start(view, search)) return // "android" = the chooser
@@ -570,6 +586,26 @@ private fun ContactRow(hit: ContactHit, best: Boolean, modifier: Modifier, onOpe
             modifier = Modifier.weight(1f, fill = false))
         Text("  ·  ${if (hit.text) "text" else "call"} ${hit.kind}", style = p.style(15.sp * scale, color = p.dim), maxLines = 1)
     }
+}
+
+/** "= 43.2", big, in the accent colour; tap copies the number. */
+@Composable
+private fun AnswerRow(answer: String) {
+    val p = LocalPalette.current
+    val view = LocalView.current
+    Column(
+        Modifier.fillMaxWidth().clickable(null, null) { copyAnswer(view, answer) }.padding(horizontal = 28.dp, vertical = 12.dp)
+    ) {
+        Text("= $answer", style = p.style(30.sp * Store.textScale.value, FontWeight.Medium, p.accent), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text("TAP OR ENTER TO COPY", style = p.style(11.sp, FontWeight.Medium, p.dim).copy(letterSpacing = 1.5.sp))
+    }
+}
+
+// Copies just the number ("8.04672", not "8.04672 km"), the part worth pasting. Android shows its own clipboard toast.
+private fun copyAnswer(view: View, answer: String) {
+    view.context.getSystemService(android.content.ClipboardManager::class.java)
+        .setPrimaryClip(android.content.ClipData.newPlainText("Answer", answer.substringBefore(' ')))
+    view.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
 }
 
 @Composable
@@ -697,7 +733,7 @@ private fun DrawerRow(ui: HomeState, app: AppEntry, best: Boolean, curved: Boole
 }
 
 @Composable
-private fun AppMenu(ui: HomeState, app: AppEntry) {
+internal fun AppMenu(ui: HomeState, app: AppEntry) {
     val ctx = LocalContext.current
     val view = LocalView.current
     GlassMenu(ui.menu == Menu.App(app), { ui.menu = null }) {
@@ -716,11 +752,19 @@ private fun AppMenu(ui: HomeState, app: AppEntry) {
             ui.pairSave = false
             ui.pairFirst = app
         }
+        if (Store.iphone.value) {
+            val onBoard = IPhoneBoard.onHome(app.key)
+            GlassItem(if (onBoard) "Remove from Home Screen" else "Add to Home Screen") {
+                ui.menu = null
+                if (onBoard) IPhoneBoard.removeFromHome(app.key) else IPhoneBoard.add(app.key)
+            }
+        } else run {
         val onHome = Store.favorites.value.any { it.key == app.key }
         GlassItem(if (onHome) "Remove from home" else "Add to home") {
             ui.menu = null
             Store.favorites.value = if (onHome) Store.favorites.value.filterNot { it.key == app.key }
             else Store.favorites.value + Favorite(app.key, app.label)
+        }
         }
         GlassItem("Rename") { ui.menu = null; ui.rename = Favorite(app.key, app.label) }
         GlassItem("Hide") { ui.menu = null; Store.hidden.value += app.key }
@@ -758,14 +802,38 @@ private fun AppGrid(ui: HomeState, apps: List<AppEntry>, open: (AppEntry, Layout
         appear.snapTo(0f)
         appear.animateTo(1f, tween(560, easing = LinearEasing))
     }
+    val panel = modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+        .drawBehind {
+            val r = CornerRadius(28.dp.toPx())
+            drawRoundRect(glass.fill, cornerRadius = r)
+            drawRoundRect(glass.rim, cornerRadius = r, style = Stroke(1.dp.toPx()))
+        }
+    @Composable fun Header(name: String) = Text(name.uppercase(), style = p.style(12.sp, FontWeight.Medium, color = p.dim).copy(letterSpacing = 1.5.sp),
+        modifier = Modifier.padding(start = 10.dp, top = 14.dp, bottom = 2.dp))
+    // Inner screen: whole sections flow into two columns, so a one-app "Travel" no longer spends a full-width row.
+    if (LocalConfiguration.current.screenWidthDp >= 600) {
+        LazyVerticalStaggeredGrid(StaggeredGridCells.Fixed(2), panel, contentPadding = PaddingValues(10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            var start = 0
+            sections.forEach { (name, group) ->
+                val base = start
+                start += group.size
+                item(key = "s:$name") {
+                    Column {
+                        Header(name)
+                        FlowRow(maxItemsInEachRow = 4) {
+                            group.forEachIndexed { i, app ->
+                                key(app.key) { AppCell(ui, app, open, modifier = Modifier.fillMaxWidth(0.25f).popIn(base + i) { appear.value }) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
     LazyVerticalGrid(
         GridCells.Adaptive(84.dp),
-        modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-            .drawBehind {
-                val r = CornerRadius(28.dp.toPx())
-                drawRoundRect(glass.fill, cornerRadius = r)
-                drawRoundRect(glass.rim, cornerRadius = r, style = Stroke(1.dp.toPx()))
-            },
+        panel,
         contentPadding = PaddingValues(10.dp),
     ) {
         // Wave positions counted from the same read of [sections] the items use: a separately remembered list
@@ -774,10 +842,7 @@ private fun AppGrid(ui: HomeState, apps: List<AppEntry>, open: (AppEntry, Layout
         sections.forEach { (name, group) ->
             val base = start
             start += group.size
-            item(key = "h:$name", span = { GridItemSpan(maxLineSpan) }) {
-                Text(name.uppercase(), style = p.style(12.sp, FontWeight.Medium, color = p.dim).copy(letterSpacing = 1.5.sp),
-                    modifier = Modifier.padding(start = 10.dp, top = 14.dp, bottom = 2.dp))
-            }
+            item(key = "h:$name", span = { GridItemSpan(maxLineSpan) }) { Header(name) }
             itemsIndexed(group, key = { _, app -> app.key }) { i, app ->
                 AppCell(ui, app, open, modifier = Modifier.popIn(base + i) { appear.value })
             }
@@ -825,7 +890,7 @@ private fun AppCell(ui: HomeState, app: AppEntry, open: (AppEntry, LayoutCoordin
 /** The same glass panel as the apps grid, filling up from the search bar: matching apps as icons (the best one
  * bottom-left, nearest the thumb and ringed), then shortcuts, Settings pages and people as rows above them. */
 @Composable
-private fun SearchGrid(ui: HomeState, results: List<Hit>, open: (Hit, LayoutCoordinates?) -> Unit, modifier: Modifier, web: () -> Unit) {
+private fun SearchGrid(ui: HomeState, results: List<Hit>, answer: String?, open: (Hit, LayoutCoordinates?) -> Unit, modifier: Modifier, web: () -> Unit) {
     val p = LocalPalette.current
     val glass = LocalGlass.current
     val apps = results.filterIsInstance<AppEntry>()
@@ -842,7 +907,8 @@ private fun SearchGrid(ui: HomeState, results: List<Hit>, open: (Hit, LayoutCoor
         reverseLayout = true,
         contentPadding = PaddingValues(10.dp),
     ) {
-        items(apps, key = { it.key }) { app -> AppCell(ui, app, { a, c -> open(a, c) }, best = app.key == bestKey) }
+        if (answer != null) item(key = "answer", span = { GridItemSpan(maxLineSpan) }) { AnswerRow(answer) }
+        items(apps, key = { it.key }) { app -> AppCell(ui, app, { a, c -> open(a, c) }, best = app.key == bestKey && answer == null) }
         items(others, key = { it.key }, span = { GridItemSpan(maxLineSpan) }) { hit ->
             when (hit) {
                 is Extra -> ExtraRow(hit, best = hit.key == bestKey, Modifier) { open(hit, it) }
@@ -851,7 +917,7 @@ private fun SearchGrid(ui: HomeState, results: List<Hit>, open: (Hit, LayoutCoor
                 else -> Unit
             }
         }
-        if (results.isEmpty()) item(key = "web", span = { GridItemSpan(maxLineSpan) }) {
+        if (results.isEmpty() && answer == null) item(key = "web", span = { GridItemSpan(maxLineSpan) }) {
             ActionRow("Search the web for \u201C${ui.query}\u201D", Modifier) { web() }
         }
     }
@@ -882,13 +948,13 @@ fun GlassMenu(expanded: Boolean, onDismiss: () -> Unit, content: @Composable Col
 /** The app's name, small and dim, at the top of its menu. */
 @Composable
 fun MenuTitle(text: String) = Text(
-    text, style = TextStyle(color = Color.White.copy(alpha = 0.55f), fontSize = 13.sp, fontWeight = FontWeight.Medium),
+    text, style = TextStyle(color = Color.White.copy(alpha = 0.55f), fontSize = 13.sp, fontWeight = FontWeight.Medium, fontFamily = Montserrat),
     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 6.dp),
 )
 
 @Composable
 fun GlassItem(text: String, danger: Boolean = false, onClick: () -> Unit) = DropdownMenuItem(
-    { Text(text, style = TextStyle(color = if (danger) Color(0xFFFF8A80) else Color.White, fontSize = 16.sp)) },
+    { Text(text, style = TextStyle(color = if (danger) Color(0xFFFF8A80) else Color.White, fontSize = 16.sp, fontFamily = Montserrat)) },
     onClick,
     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 2.dp),
 )

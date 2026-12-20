@@ -28,5 +28,15 @@ class LockService : AccessibilityService() {
                     .invoke(context.getSystemService("statusbar"))
             }
         }
+
+        /** Quick Settings fully open (Samsung's Control Center). */
+        @SuppressLint("WrongConstant", "PrivateApi")
+        fun openQuickSettings(context: Context) {
+            if (instance?.performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS) == true) return
+            runCatching {
+                Class.forName("android.app.StatusBarManager").getMethod("expandSettingsPanel")
+                    .invoke(context.getSystemService("statusbar"))
+            }
+        }
     }
 }

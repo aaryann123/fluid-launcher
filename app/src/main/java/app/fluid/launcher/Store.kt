@@ -40,6 +40,8 @@ object Store {
     val showDate = bool("show_date", true)
     val showGlance = bool("show_glance", true) // next alarm + battery under the date
     val showMedia = bool("show_media", true) // now playing under the clock, with controls
+    val tilt = bool("tilt", true) // tilt depth: clock and dock drift with the phone's tilt
+    val showAgenda = bool("show_agenda", true) // next calendar events under now playing, inner screen only
     val showStatusBar = bool("status_bar", true)
 
     val doubleTapLock = bool("double_tap_lock", true)
@@ -50,6 +52,7 @@ object Store {
     val autoOpenMatch = bool("auto_open", true)
     val drawerIcons = bool("drawer_icons", true)
     val haloIcons = bool("halo_icons", true) // Fluid's own white glyphs (Halo.kt) instead of the apps' icons
+    val orbits = bool("orbits", true) // the drawer as rings of apps instead of a grid (Orbits.kt)
     val topApps = bool("top_apps", true) // most-used apps above the drawer's search bar
     val seeded = bool("seeded", false)
     val askedDefault = bool("asked_default", false)
@@ -69,6 +72,25 @@ object Store {
     val widgetWidths = Pref("widget_widths", emptyList(),
         { s -> JSONArray(s).let { a -> List(a.length(), a::getInt) } },
         { l -> JSONArray(l).toString() })
+    // iPhone style (IPhone.kt): the home as an iPhone Home Screen. Board layout in Springboard.kt.
+    val iphone = bool("iphone", false)
+    val iosPages = Pref("ios_pages", emptyList(),
+        { s -> JSONArray(s).let { a -> List(a.length()) { i -> a.getJSONArray(i).let { p -> List(p.length(), p::getString) } } } },
+        { l -> JSONArray(l.map { JSONArray(it) }).toString() })
+    val iosDock = Pref("ios_dock", emptyList(),
+        { s -> JSONArray(s).let { a -> List(a.length(), a::getString) } },
+        { l -> JSONArray(l).toString() })
+    val iosRemoved = Pref("ios_removed", emptySet(),
+        { s -> JSONArray(s).let { a -> List(a.length(), a::getString).toSet() } },
+        { s -> JSONArray(s.toList()).toString() })
+    val recent = Pref("recent", emptyList(), // keys opened from Fluid, newest first, at most 16
+        { s -> JSONArray(s).let { a -> List(a.length(), a::getString) } },
+        { l -> JSONArray(l).toString() })
+    val iosWidgets = Pref("ios_widgets", listOf(listOf("battery", "toggles", "raaga"), listOf("slack", "clock", "wyze"), listOf("screentime", "quote"),
+        listOf("terminal", "bigdate", "timeline"), listOf("year", "rings", "forecast")),
+        { s -> JSONArray(s).let { a -> List(a.length()) { i -> a.getJSONArray(i).let { p -> List(p.length(), p::getString) } } } },
+        { l -> JSONArray(l.map { JSONArray(it) }).toString() })
+    val quote = Pref("ios_quote", 0, String::toInt, Int::toString) // Lumen line on the iPhone Quote widget
     val launches = Pref("launches", emptyMap(),
         { s -> JSONObject(s).let { o -> o.keys().asSequence().associateWith(o::getInt) } },
         { m -> JSONObject(m).toString() })

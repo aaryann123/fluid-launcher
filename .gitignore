@@ -26,3 +26,4 @@ node_modules/
 
 # Your own package -> glyph pairs (see Halo.kt)
 app/src/main/assets/glyph-map.txt
+.superpowers/

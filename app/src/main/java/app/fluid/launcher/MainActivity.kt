@@ -1,9 +1,12 @@
 package app.fluid.launcher
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import android.app.role.RoleManager
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
+import android.graphics.Rect
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.HapticFeedbackConstants
@@ -24,6 +27,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.AndroidUiDispatcher
 import androidx.lifecycle.lifecycleScope
@@ -118,6 +122,7 @@ class MainActivity : ComponentActivity() {
             stage = 0
             mode = when {
                 ui.page.value >= 0.5f -> 0
+                Store.iphone.value -> 0 // iPhone style: an edge swipe opens nothing (no widgets page, no camera/phone pull)
                 e.swipeEdge == BackEvent.EDGE_LEFT -> 1
                 e.swipeEdge == BackEvent.EDGE_RIGHT -> 2
                 else -> 0
@@ -197,7 +202,9 @@ class HomeState(val scope: CoroutineScope) {
     val drawer = Motion(scope, 0f) // 0 closed .. 1 open
     val page = Motion(scope, 0f) // cover screen: 0 home .. 1 widgets
     val pull = Motion(scope, 0f) // swipe-left rubber band, raw finger px (<= 0)
-    val enter = Motion(scope, 1f) // return-to-home scale-in
+    val enter = Motion(scope, 1f) // coming home: 0..1 over ENTER_MS, linear; each part eases its own slice
+    var tiltX by mutableFloatStateOf(0f) // tilt depth, -1..1 (Motion.kt TiltSensor)
+    var tiltY by mutableFloatStateOf(0f)
     var drawerOpen by mutableStateOf(false); private set
     /** True while the wallpaper is really being blurred: the drawer and widgets page then use a lighter tint. */
     var frosted by mutableStateOf(false)
@@ -212,6 +219,22 @@ class HomeState(val scope: CoroutineScope) {
     /** Split screen in progress: the first app is chosen, the drawer is waiting for the second. */
     var pairFirst by mutableStateOf<AppEntry?>(null)
     var pairSave by mutableStateOf(false)
+    // iPhone style (IPhone.kt)
+    val iosPage = Motion(scope, 0f) // 0 .. pages-1, fractional while swiping
+    var iosPages by mutableIntStateOf(1) // home pages, plus the App Library after them when it's shown
+    var iosLib by mutableIntStateOf(-1) // the App Library's page index, -1 while hidden (jiggle mode)
+    var jiggling by mutableStateOf(false)
+    var iosMenu by mutableStateOf<String?>(null) // key whose long-press menu is open
+    var iosDockBounds: Rect? = null
+    var iosDrag by mutableStateOf<IosDrag?>(null) // jiggle mode: the icon under the finger
+    var iosConfirm by mutableStateOf<String?>(null) // jiggle mode: the "−" badge's dialog
+    var iosDropped: (commit: Boolean) -> Unit = { iosDrag = null }
+    val spot = Motion(scope, 0f) // iPhone search (Spotlight.kt): 0 hidden .. 1 open, follows a swipe down
+    var spotlight by mutableStateOf(false)
+    var spotQuery by mutableStateOf("")
+
+    fun openSpotlight(velocity: Float = 0f) { spotlight = true; spot.animateTo(1f, velocity, spring(0.86f, 420f)) }
+    fun closeSpotlight(velocity: Float = 0f) { spotlight = false; spot.animateTo(0f, velocity, spring(1f, 500f)) { spotQuery = "" } }
 
     fun openDrawer(velocity: Float = 0f) {
         drawerOpen = true
@@ -229,11 +252,14 @@ class HomeState(val scope: CoroutineScope) {
 
     fun home() {
         when {
-            menu != null || rename != null -> { menu = null; rename = null }
+            spotlight -> closeSpotlight()
+            menu != null || rename != null || iosMenu != null -> { menu = null; rename = null; iosMenu = null }
+            jiggling -> { if (iosDrag != null) iosDropped(false); jiggling = false }
             editing != null -> editing = null
             picker -> picker = false
             drawerOpen -> closeDrawer()
             page.target != 0f -> page.animateTo(0f)
+            iosPage.target != 0f -> iosPage.animateTo(0f) // iOS: Home goes back to the first page
         }
     }
 
@@ -249,10 +275,16 @@ class HomeState(val scope: CoroutineScope) {
         editing = null
         menu = null
         rename = null
+        spot.snap(0f); spotlight = false; spotQuery = ""
+        iosPage.snap(iosPage.target.coerceIn(0f, (iosPages - 1).toFloat())) // iOS keeps your page after an app; only Home goes to page 1
+        jiggling = false
+        iosMenu = null
+        iosDrag = null
+        iosConfirm = null
     }
 
     fun playReturn() {
         enter.snap(0f)
-        enter.animateTo(1f, spec = spring(0.8f, 380f))
+        enter.animateTo(1f, spec = tween(ENTER_MS, easing = LinearEasing))
     }
 }

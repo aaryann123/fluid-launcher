@@ -121,6 +121,7 @@ private fun SettingsScreen(resumes: Int) {
         }
 
         Section("Look") {
+            Toggle("iPhone style", Store.iphone, "Your apps as an iPhone Home Screen")
             ValueRow("Theme", themes.first { it.first == Store.theme.value }.second) { dialog = "theme" }
             if (Store.theme.value == "wallpaper") Toggle("Frosted glass", Store.frosted, "Blur the wallpaper behind the apps menu and widgets")
             if (Store.theme.value == "wallpaper") {
@@ -158,6 +159,8 @@ private fun SettingsScreen(resumes: Int) {
             Toggle("Date", Store.showDate)
             Toggle("Next alarm and battery", Store.showGlance)
             Toggle("Now playing", Store.showMedia, "Current song under the clock, with controls")
+            Toggle("Tilt depth", Store.tilt, "Clock and dock drift a little as you tilt the phone")
+            Toggle("Next events", Store.showAgenda, "Your next two calendar events, on the inner screen")
             Toggle("Status bar", Store.showStatusBar)
         }
 
@@ -197,7 +200,8 @@ private fun SettingsScreen(resumes: Int) {
 
         Section("App drawer") {
             Toggle("App icons", Store.drawerIcons)
-            Toggle("Your apps on top", Store.topApps, "Most-used apps above the search bar")
+            Toggle("Orbit drawer", Store.orbits, "Apps on rings you spin, most-used in the middle. Off: a grid")
+            Toggle("Your apps on top", Store.topApps, "Most-used apps above the search bar (grid drawer)")
             Toggle("Open app when only one matches", Store.autoOpenMatch)
         }
 

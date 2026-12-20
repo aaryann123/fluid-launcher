@@ -23,18 +23,25 @@ Widget views are translated but never scaled: each moved frame re-positions thei
 Drawer and widget picker are overlays above the panes.
 
 **HomePane**
+- Clock: the hour word and " mm PM" roll (slide up and fade, 0.36 s) when they change; sized to fit by measuring the whole line.
 - Clock (large, light weight) + date + a small clock icon with the next alarm and battery beside it
   ("7:30 AM · 82%"; alarm → Clock, battery → Samsung's battery page), refreshed with the minute tick. Time/icon → the Clock app's main screen (the handler
   of SHOW_ALARMS, opened via its launch intent, since SHOW_ALARMS lands on Samsung's alarm tab); date → calendar.
+- Inner screen only (look A, an editorial column): under the clock, the big Now Playing, then "NEXT" and the next two
+  timed calendar events in the coming week (Agenda.kt; all-day ones skipped). Without calendar access one
+  spaced-caps line asks for it. Settings > Look "Next events" turns it off.
 - Favorites: an icon dock in a glass pill on the right edge, centred, magnifying around the finger like the Mac
   dock (draw-only: graphicsLayer scale + shift, slots never move). Tap, or slide and let go on an icon, to open it;
   a vertical swipe that starts on the dock scrubs it instead of opening the drawer. Icons shrink to fit, never scroll.
+  On the inner screen with more than 6 apps it's two columns (row-major): rows magnify and shift, only the touched
+  column's icon grows, to 1.4x, so it stays inside the 14dp gap; long-press drags reorder across both columns.
   An entry can also be an app pair ("p|first||second"), which opens both side by side.
 - Notification dots: an accent dot after apps with unread, badge-allowed, non-ongoing notifications
   (a NotificationListenerService; the user grants notification access once).
 - Empty state hint. First run seeds phone / messages / camera / browser when they resolve.
 
 **WidgetsPane**
+- Titled "WIDGETS" in spaced caps over a short hairline (the clock's language); cards 20dp apart; "+ ADD WIDGET" glass pill.
 - Vertical scroll of widgets at pane width, each with a stored height. "Add widget" at the end.
 - Long-press widget → edit chrome: drag handle to resize, move up/down, reconfigure (if supported), remove.
 - Rounded with the system widget radius by clipping the AppWidgetHostView's own outline, after zeroing
@@ -48,12 +55,16 @@ Drawer and widget picker are overlays above the panes.
   above the thumb. With an empty query the list is alphabetical, with icons, curved along a circle
   (middle rows farthest out), rows rolling back and fading in the outer 30% at each end, a light haptic
   tick as each row crosses the middle, and a cascade that rises with the drawer's progress.
+- Inner screen: whole sections flow into two columns (staggered grid, 4 apps a row). The grid leaves out the
+  "your apps on top" row's apps, so nothing shows twice.
 - "Your apps on top": up to 5 most-launched apps not already on home, in a row above the search bar.
 - Ranking: exact prefix > word-start prefix > initials ("gm" → Google Maps) > substring.
   Diacritics and case ignored. Ties go to the most-launched app, then alphabetical.
 - From the second letter search also finds app shortcuts ("new tab"), ~30 Settings pages with everyday
   words ("internet" → Wi-Fi), and contacts; "call mom" / "text mom" put people first. Nothing found →
   a web search row (default search app, else Google in the default browser, never a chooser).
+- Sums and conversions ("18% of 240", "5 mi in km", "70 f to c") get an answer row above everything (Calc.kt);
+  tap or Enter copies the number.
 - Enter launches the top match. "Auto-open single match" (default on, as in Olauncher) waits for a
   0.3 s pause in typing, so passing through "cal" on the way to "call mom" doesn't open Calendar.
 - Long-press app → menu: app shortcuts (LauncherApps), open in split screen, add to/remove from home,
@@ -80,6 +91,24 @@ It gives up if slop isn't crossed before the long-press timeout (so long-presses
 | Home/widgets empty | long-press | menu: add widget, settings |
 | Favorite | long-press + drag | reorder; long-press + release → rename / remove / app info |
 | Drawer | drag down at list top, or back gesture | drawer follows finger / predictive-back progress, closes. The back callback is registered at overlay priority so one back closes keyboard and drawer together |
+
+Orbit drawer (Orbits.kt, Settings "Orbit drawer", on by default; off brings back the grid): apps on rings around a
+centre. With Usage access (tap the centre to grant it) the inner ring is the 8 most recently used apps, from
+anywhere, then the rest by two weeks of screen time; without it, by launches from Fluid. Innermost are largest (50dp, shrinking 4dp a ring, at least
+34dp). Drag around the centre to spin the ring nearest your finger (flicks keep spinning, exponential decay); tap
+opens, hold opens the app menu, pull down from the centre closes. The centre names the pressed app, or the one at 12
+o'clock of the ring being spun. Every ring fits on screen (orbitFit): on the cover, ~125 apps scale to
+~30dp inner / ~23dp outer icons, stretched up to 1.5x upright. Each open resets the turns and sweeps the rings in, alternate rings opposite ways. The top
+apps row is hidden with orbits (the inner ring holds them).
+
+Coming home (Motion.kt): returning from an app or unlocking runs `ui.enter` 0..1 over 620 ms, linear; each part
+eases its own slice: time (0), greeting (0.08), hairline draws in (0.16), date row (0.22), now playing / next (0.3+),
+dock icons slide in from the edge top to bottom (0.1 + 0.022 each).
+
+Tilt depth (Motion.kt, Settings > Look): the game rotation vector, read only while the home is resumed, gives
+gravity's x/y on the device; a slow baseline follows how the phone is held, so only changes in tilt move things and
+they drift back when it's still. The clock column moves up to 7dp, the dock 3dp. Off when system animations are off.
+The wallpaper itself isn't moved (Samsung's wallpaper offsets are untested).
 
 Every animated value is read only inside `graphicsLayer {}`, so per-frame work is draw-only, with no recomposition.
 
@@ -133,3 +162,21 @@ BAL mode, Launcher3's preview-clone trick, `isAccessibilityTool`, portrait lock 
 Unit tests for search ranking, "call/text" parsing, categories, the dock and Halo glyphs. Real phone over adb (logcat, gfxinfo,
 dumpsys activity top for the view tree): several bugs only showed up there. Pixel Fold emulator (headless, adb input/screencap): fold/unfold,
 gestures, widget add/resize/remove, pin shortcut, drawer search and launch, settings.
+
+## iPhone style (Settings > Look, off by default)
+
+Turns the home into an iPhone Home Screen; switch off and Fluid is exactly as before. Spec:
+docs/superpowers/specs/2026-12-19-iphone-style-design.md.
+- Same 4×6 grid on both screens (picked "bigger iPhone" over an iPad layout and a two-page book): page 1 starts with
+  a Calendar and a Batteries widget (2 rows), so it holds 16 apps; other pages 24; a frosted 4-app dock; a Search pill
+  that turns into page dots while swiping. Icon size solves for the screen height (icon = 0.66 row), so the inner
+  screen's icons are bigger and the size springs on fold/unfold.
+- Icons: the app's own icon resource (not getIcon(), which Samsung's Theme Park packs replace) cut to a
+  superellipse (n = 5), adaptive layers overhanging a quarter (IPhoneIcons.kt).
+- Layout rules live in Springboard.kt (pure, SpringboardTest): seed once, reconcile with installs/hides/removals,
+  move with cascade onto the next page, full-dock swap into the dragged icon's old slot, empty pages dropped.
+- Gestures go through homeGestures: horizontal = pages (ui.iosPage), page 1 right = widgets page, down = search with
+  keyboard, up = drawer. Long-press an icon = menu; keep moving = jiggle drag. Once picked up, IPhoneHome's root
+  pointerInput tracks the finger (the icon's own cell can leave its page mid-drag, so it can't own the gesture).
+  Jiggle modifiers keep the same chain shape when off: changing it restarted the icon's gesture mid-press.
+- Always on the wallpaper palette (OnDarkWall) while on. Jiggle mode's top bar has Settings + Done (the hold bar is gone).

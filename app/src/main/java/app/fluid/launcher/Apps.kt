@@ -144,6 +144,7 @@ object Apps {
     }
 
     fun reload() {
+        IPhoneIcons.cache.clear() // app installed/updated/removed: iPhone icons re-decode (and uninstalled ones go)
         job?.cancel()
         job = scope.launch {
             val renames = Store.renames.value
@@ -290,6 +291,14 @@ object Apps {
         return Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(ComponentName.unflattenFromString(parts[2]))
     }
 
+    /** Recently opened apps, newest first, topped up with the most-opened ones: the iPhone "Suggestions". */
+    fun suggestions(apps: List<AppEntry>, n: Int = 8): List<AppEntry> {
+        val byKey = apps.associateBy { it.key }
+        val recent = Store.recent.value.mapNotNull { byKey[it] }
+        val launches = Store.launches.value
+        return (recent + apps.sortedByDescending { launches[it.key] ?: 0 }).distinct().take(n)
+    }
+
     fun launch(view: View, key: String, bounds: Rect?) {
         if (key.startsWith("p|")) {
             val (first, second) = key.removePrefix("p|").split("||", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
@@ -309,6 +318,7 @@ object Apps {
                 "s" -> launcherApps.startShortcut(parts[2], parts[3], screen, opts, user)
             }
             Store.launches.value = Store.launches.value.let { it + (key to (it[key] ?: 0) + 1) }
+            Store.recent.value = (listOf(key) + (Store.recent.value - key)).take(16)
         } catch (e: Exception) { // ActivityNotFound, Security (disabled/uninstalled), IllegalState (user locked)
             toast("Can't open that")
         }
@@ -336,6 +346,26 @@ object Apps {
     fun uninstall(context: Context, app: AppEntry) {
         context.startActivity(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.component.packageName, null)))
     }
+
+    /** Whether a pinned/dynamic/manifest shortcut key ("s|serial|pkg|id") still resolves. */
+    // Only a query that worked and came back empty means gone: a throw (Fluid not the default home, a paused or
+    // locked work profile) must not delete the shortcut from the iPhone home for good.
+    fun shortcutExists(key: String): Boolean = runCatching {
+        val parts = key.split("|", limit = 4)
+        val user = user(parts[1]) ?: return true
+        if (users.isQuietModeEnabled(user) || !users.isUserUnlocked(user)) return true
+        val q = LauncherApps.ShortcutQuery().setPackage(parts[2]).setShortcutIds(listOf(parts[3]))
+            .setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED or LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST)
+        launcherApps.getShortcuts(q, user)?.isNotEmpty() ?: true
+    }.getOrDefault(true)
+
+    /** An iPhone's default dock: phone, messages, browser, music — whichever resolve. */
+    fun defaultDock(): List<String> = listOfNotNull(
+        default(Intent(Intent.ACTION_DIAL)),
+        default(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:"))),
+        default(Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com"))),
+        default(Intent(MediaStore.INTENT_ACTION_MUSIC_PLAYER)),
+    ).map { it.key }.distinct()
 
     /** First run: put the phone/messages/camera/browser on the home screen, Olauncher-style. */
     fun seedFavorites() {

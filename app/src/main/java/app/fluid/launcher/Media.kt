@@ -33,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import java.io.ByteArrayOutputStream
 import androidx.compose.ui.layout.ContentScale
@@ -48,8 +47,6 @@ import androidx.compose.ui.unit.sp
 
 /** What's playing anywhere on the phone (YT Music, Spotify, ...), read off its MediaSession. */
 data class Track(val title: String, val artist: String, val art: ImageBitmap?, val playing: Boolean)
-
-private const val LUMEN_MEDIA = "app.lumen.MEDIA"
 
 /** Prefer the session that's actually playing, else the first that has a track loaded. */
 internal fun <T> choose(list: List<T>, playing: (T) -> Boolean, loaded: (T) -> Boolean): T? =
@@ -67,7 +64,6 @@ object Media {
     private var controller: MediaController? = null
     private var registered = false
     private var app: Context? = null
-    private var pushed: String? = null
     private val handler = Handler(Looper.getMainLooper())
 
     private val callback = object : MediaController.Callback() {
@@ -116,29 +112,6 @@ object Media {
                 ?: m.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON))?.asImageBitmap(),
             playing = controller?.playbackState?.state == PlaybackState.STATE_PLAYING,
         )
-        push()
-    }
-
-    /** Hands the track to Lumen's lock screen widget; only when the song changes, never on play/pause. */
-    private fun push() {
-        val ctx = app ?: return
-        val t = track
-        val key = t?.let { "${it.title}|${it.artist}" }.orEmpty()
-        if (key == pushed) return
-        pushed = key
-        val i = Intent(LUMEN_MEDIA).setClassName("app.lumen", "app.lumen.MediaWidget")
-            .putExtra("title", t?.title.orEmpty())
-            .putExtra("artist", t?.artist.orEmpty())
-            .putExtra("pkg", controller?.packageName.orEmpty())
-        t?.art?.let { art ->
-            val bmp = art.asAndroidBitmap()
-            val k = 192f / maxOf(bmp.width, bmp.height, 1)
-            val small = if (k < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * k).toInt(), (bmp.height * k).toInt(), true) else bmp
-            val out = ByteArrayOutputStream()
-            small.compress(Bitmap.CompressFormat.PNG, 90, out)
-            i.putExtra("art", out.toByteArray())
-        }
-        runCatching { ctx.sendBroadcast(i) }
     }
 
     fun playPause() = controller?.run {

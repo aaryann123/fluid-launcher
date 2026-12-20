@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Fluid inner home: three looks</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #0b0c10; color: #ddd; font-family: Montserrat, sans-serif; padding: 32px; }
+  h1 { font-weight: 500; font-size: 20px; letter-spacing: .02em; margin: 0 0 6px; }
+  p.sub { color: #888; font-size: 13px; margin: 0 0 28px; }
+  .row { display: flex; gap: 32px; flex-wrap: wrap; }
+  .col { width: 420px; }
+  .col h2 { font-size: 15px; font-weight: 800; margin: 14px 0 4px; letter-spacing: .04em; }
+  .col p { font-size: 12.5px; color: #9a9a9a; line-height: 1.5; margin: 0; }
+  /* the phone: inner screen is near-square (~0.96:1) */
+  .screen { position: relative; width: 420px; height: 436px; border-radius: 22px; overflow: hidden; color: #fff;
+    background:
+      radial-gradient(120% 60% at 10% 0%, #b8bfcf 0%, #6f84c0 22%, transparent 42%),
+      radial-gradient(70% 45% at 95% 105%, #1f3a4a 0%, #142632 40%, transparent 70%),
+      #0d0f18; box-shadow: 0 0 0 1px #222; }
+  .screen * { text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  .status { position: absolute; top: 10px; left: 28px; right: 28px; font: 500 9px Montserrat; display: flex; justify-content: space-between; opacity: .9; }
+  .clock { position: absolute; left: 22px; top: 40px; }
+  .big { font: 800 34px/1 Montserrat; } .big span { font-weight: 400; } .big sup { font: 500 8px Montserrat; letter-spacing: .1em; vertical-align: 20px; margin-left: 3px; }
+  .greet { font: 400 15px/1.15 Montserrat; margin-top: 6px; } .greet b { font-weight: 800; display: block; }
+  .hair { width: 96px; height: 1px; background: rgba(255,255,255,.7); margin: 9px 0 8px; }
+  .glance { font: 500 6.5px Montserrat; letter-spacing: .2em; opacity: .9; display: flex; gap: 14px; }
+  .dock { position: absolute; right: 6px; top: 150px; width: 36px; padding: 10px 0; border-radius: 18px;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .dock i { width: 14px; height: 14px; border: 1.6px solid #fff; border-radius: 4px; display: block; }
+  .dock i:nth-child(2) { border-radius: 50%; } .dock i:nth-child(3) { border-radius: 7px 7px 7px 2px; } .dock i:nth-child(4) { border-radius: 50%; border-width: 3px; width: 10px; height: 10px; }
+  .glass { position: absolute; border-radius: 18px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(14px); }
+  .caps { font: 500 6.5px Montserrat; letter-spacing: .22em; opacity: .75; }
+  .art { background: linear-gradient(135deg, #888, #333 60%, #555); filter: grayscale(1); border-radius: 10px; }
+  .ctrl { display: flex; gap: 8px; } .ctrl span { width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); font: 500 7px/20px Montserrat; text-align: center; }
+  .hint { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 110px; height: 3px; border-radius: 2px; background: #fff; opacity: .9; }
+  .tag { display: inline-block; font: 800 10px Montserrat; background: #fff; color: #000; border-radius: 4px; padding: 2px 6px; margin-right: 6px; }
+</style></head><body>
+<h1>Inner screen home: three looks</h1>
+<p class="sub">The clock, glance row and dock stay as they are now. Each look fills the empty middle differently. The cover screen doesn't change.</p>
+<div class="row">
+
+  <!-- A: Editorial column -->
+  <div class="col">
+    <div class="screen">
+      <div class="status"><span>2:01</span><span>▾ ◢ ▮</span></div>
+      <div class="clock">
+        <div class="big">TWO <span>01</span><sup>PM</sup></div>
+        <div class="greet">Have a beautiful<b>Monday</b></div>
+        <div class="hair"></div>
+        <div class="glance"><span>2 NOVEMBER</span><span>⏰ 7:30 AM</span><span>⚡ 100%</span></div>
+      </div>
+      <!-- now playing, big, under the clock -->
+      <div style="position:absolute;left:22px;top:190px;display:flex;gap:14px;align-items:flex-end">
+        <div class="art" style="width:92px;height:92px"></div>
+        <div>
+          <div class="caps">NOW PLAYING</div>
+          <div style="font:800 19px/1.05 Montserrat;margin:4px 0 3px">Midnight<br>City</div>
+          <div class="caps" style="opacity:.9">M83</div>
+          <div class="ctrl" style="margin-top:8px"><span>⏮</span><span>▶</span><span>⏭</span></div>
+        </div>
+      </div>
+      <!-- next up -->
+      <div style="position:absolute;left:22px;top:318px">
+        <div class="caps">NEXT</div>
+        <div style="font:500 12px Montserrat;margin-top:4px">Standup · <b style="font-weight:800">3:30 PM</b></div>
+        <div style="font:400 10px Montserrat;opacity:.7;margin-top:2px">Dentist · tomorrow 10 AM</div>
+      </div>
+      <div class="dock"><i></i><i></i><i></i><i></i></div>
+      <div class="hint"></div>
+    </div>
+    <h2><span class="tag">A</span>Editorial column</h2>
+    <p>Everything is plain type on the wallpaper, stacked down the left like a magazine column: the clock, then a large Now Playing, then your next two calendar events. No cards. It's closest to the lock-screen style. When nothing is playing, the calendar moves up.</p>
+  </div>
+
+  <!-- B: One pinned widget -->
+  <div class="col">
+    <div class="screen">
+      <div class="status"><span>2:01</span><span>▾ ◢ ▮</span></div>
+      <div class="clock">
+        <div class="big">TWO <span>01</span><sup>PM</sup></div>
+        <div class="greet">Have a beautiful<b>Monday</b></div>
+        <div class="hair"></div>
+        <div class="glance"><span>2 NOVEMBER</span><span>⏰ 7:30 AM</span><span>⚡ 100%</span></div>
+      </div>
+      <!-- a real widget from the widgets page, pinned here -->
+      <div class="glass" style="left:22px;top:192px;width:300px;height:150px;padding:14px;box-sizing:border-box">
+        <div class="caps">PINNED WIDGET · ANY APP</div>
+        <div style="display:flex;justify-content:space-between;margin-top:12px">
+          <div><div style="font:800 30px Montserrat">18°</div><div style="font:400 10px Montserrat;opacity:.8">Partly cloudy</div></div>
+          <div style="display:flex;gap:14px;font:500 9px Montserrat;text-align:center;opacity:.9">
+            <div>3PM<br><br>19°</div><div>4PM<br><br>19°</div><div>5PM<br><br>17°</div><div>6PM<br><br>15°</div>
+          </div>
+        </div>
+        <div style="font:400 9px Montserrat;opacity:.6;margin-top:16px">Long-press a widget on the widgets page → “Pin to home”</div>
+      </div>
+      <!-- small now playing line -->
+      <div style="position:absolute;left:22px;top:358px;display:flex;gap:10px;align-items:center">
+        <div class="art" style="width:30px;height:30px;border-radius:7px"></div>
+        <div><div style="font:800 11px Montserrat">Midnight City</div><div class="caps">M83</div></div>
+        <div class="ctrl" style="margin-left:8px"><span>▶</span></div>
+      </div>
+      <div class="dock"><i></i><i></i><i></i><i></i></div>
+      <div class="hint"></div>
+    </div>
+    <h2><span class="tag">B</span>One pinned widget</h2>
+    <p>Choose any widget from the widgets page (weather, calendar, notes) and pin it under the clock on the inner screen, in Fluid's glass card. Now Playing shrinks to a single line. It's the most useful, but a third-party widget can clash with the type-only look.</p>
+  </div>
+
+  <!-- C: Two columns -->
+  <div class="col">
+    <div class="screen">
+      <div class="status"><span>2:01</span><span>▾ ◢ ▮</span></div>
+      <div style="position:absolute;left:22px;bottom:34px">
+        <div class="big" style="font-size:52px">TWO <span>01</span><sup>PM</sup></div>
+        <div class="greet" style="font-size:18px">Have a beautiful<b>Monday</b></div>
+        <div class="hair"></div>
+        <div class="glance"><span>2 NOVEMBER</span><span>⏰ 7:30 AM</span><span>⚡ 100%</span></div>
+      </div>
+      <!-- now playing top-right, art large -->
+      <div style="position:absolute;right:58px;top:40px;width:150px;text-align:right">
+        <div class="art" style="width:150px;height:150px;border-radius:14px"></div>
+        <div style="font:800 15px Montserrat;margin-top:8px">Midnight City</div>
+        <div class="caps">M83</div>
+        <div class="ctrl" style="justify-content:flex-end;margin-top:8px"><span>⏮</span><span>▶</span><span>⏭</span></div>
+      </div>
+      <div class="dock"><i></i><i></i><i></i><i></i></div>
+      <div class="hint"></div>
+    </div>
+    <h2><span class="tag">C</span>Clock low, art high</h2>
+    <p>A bigger clock moves to the bottom-left, within thumb reach and grounding the screen. Album art sits large at the top-right and the middle stays open. It's the boldest layout and makes the most of the near-square screen, but it's a bigger departure from the cover screen's layout.</p>
+  </div>
+
+</div>
+</body></html>

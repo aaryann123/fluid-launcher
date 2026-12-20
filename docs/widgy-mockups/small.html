@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:900px;height:760px;font-family:Inter,sans-serif;color:#fff;padding:40px 44px;
+ background:radial-gradient(120% 80% at 20% 0%,#3a2f5c 0%,#161827 45%,#0b0c12 100%)}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 26px}
+.w{width:190px;height:190px;border-radius:42px;overflow:hidden;position:relative;background:rgba(0,0,0,.35);padding:18px}
+.g{background:rgba(255,255,255,.07);border:.5px solid rgba(255,255,255,.14)}
+.cap{font-size:15px;font-weight:600;margin-top:12px}.sub{font-size:12px;color:rgba(255,255,255,.6);margin-top:3px;line-height:1.4}
+.dim{color:rgba(255,255,255,.55)}
+.t{width:70px;height:70px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:30px}
+</style></head><body>
+<div class="row">
+ <div>
+  <div class="w" style="padding:0;background:linear-gradient(160deg,#f6a35c,#c4466b 55%,#3b2a6b)">
+   <div style="position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,#ffd9a0 0 14%,transparent 15%),linear-gradient(transparent 60%,#1a1230 60% 63%,#24183f 63%)"></div>
+   <div style="position:absolute;left:16px;bottom:14px;font-size:12px;font-weight:600">On this day · 2024</div>
+  </div>
+  <div class="cap">1. Photo memory</div><div class="sub">A photo from your gallery taken on this day in an earlier year. Tap for the next one.</div>
+ </div>
+ <div>
+  <div class="w g" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:20px">
+   <div class="t" style="background:#FFD60A;color:#000"><i class="ti ti-bulb"></i></div>
+   <div class="t" style="background:rgba(255,255,255,.14)"><i class="ti ti-moon"></i></div>
+   <div class="t" style="background:#0A84FF"><i class="ti ti-wifi"></i></div>
+   <div class="t" style="background:rgba(255,255,255,.14)"><i class="ti ti-rotate"></i></div>
+  </div>
+  <div class="cap">2. Quick toggles</div><div class="sub">Flashlight, Do Not Disturb, Wi-Fi, auto-rotate, right on the home screen. Lit when on.</div>
+ </div>
+ <div>
+  <div class="w g" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:14px;justify-items:center">
+   <div style="text-align:center"><div style="width:56px;height:56px;border-radius:28px;background:#5E5CE6;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600">M</div><div style="font-size:11px;margin-top:4px">Mom</div></div>
+   <div style="text-align:center"><div style="width:56px;height:56px;border-radius:28px;background:#30B0C7;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600">S</div><div style="font-size:11px;margin-top:4px">Sam</div></div>
+   <div style="text-align:center"><div style="width:56px;height:56px;border-radius:28px;background:#FF9F0A;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600">D</div><div style="font-size:11px;margin-top:4px">Dad</div></div>
+   <div style="text-align:center"><div style="width:56px;height:56px;border-radius:28px;background:#FF375F;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600">R</div><div style="font-size:11px;margin-top:4px">Riya</div></div>
+  </div>
+  <div class="cap">3. Favorite people</div><div class="sub">Your four starred contacts with their photos. Tap to call, long-press to text.</div>
+ </div>
+ <div>
+  <div class="w" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+   <svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,69,58,.25)" stroke-width="9"/><circle cx="60" cy="60" r="52" fill="none" stroke="#FF453A" stroke-width="9" stroke-linecap="round" stroke-dasharray="236 327" transform="rotate(-90 60 60)"/>
+   <text x="60" y="66" text-anchor="middle" fill="#fff" style="font:300 28px Inter">18:04</text></svg>
+   <div style="font-size:12px;margin-top:6px" class="dim">Focus · tap to pause</div>
+  </div>
+  <div class="cap">4. Focus timer</div><div class="sub">A 25-minute focus timer you start with a tap. Turns on Do Not Disturb while it runs.</div>
+ </div>
+</div>
+</body></html>

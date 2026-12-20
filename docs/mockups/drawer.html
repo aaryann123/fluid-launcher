@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Fluid app drawer: three directions</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #0b0c10; color: #ddd; font-family: Montserrat, sans-serif; padding: 32px; }
+  h1 { font-weight: 500; font-size: 20px; margin: 0 0 6px; }
+  p.sub { color: #888; font-size: 13px; margin: 0 0 28px; max-width: 900px; line-height: 1.5; }
+  p.sub a { color: #8ab4ff; }
+  .row { display: flex; gap: 40px; flex-wrap: wrap; }
+  .col { width: 270px; }
+  .col h2 { font-size: 15px; font-weight: 800; margin: 16px 0 6px; }
+  .col p { font-size: 12.5px; color: #a0a0a0; line-height: 1.55; margin: 0; }
+  .tag { display: inline-block; font: 800 11px Montserrat; background: #fff; color: #000; border-radius: 4px; padding: 2px 6px; margin-right: 6px; }
+  /* cover screen, drawer open over a blurred wallpaper */
+  .cover { position: relative; width: 270px; height: 630px; border-radius: 26px; overflow: hidden; color: #fff; box-shadow: 0 0 0 1px #262626;
+    background: radial-gradient(80% 40% at 50% 70%, #6b4a2c, transparent 70%), linear-gradient(#141414, #1c1712 50%, #2a2018); }
+  .status { position: absolute; top: 9px; left: 18px; right: 18px; font: 500 8px Montserrat; display: flex; justify-content: space-between; opacity: .9; }
+  .search { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; padding: 0 20px; display: flex; align-items: center; font: 400 15px Montserrat; color: rgba(255,255,255,.7); }
+  .caps { font: 500 7px Montserrat; letter-spacing: .22em; color: rgba(255,255,255,.6); }
+  .ico { width: 34px; height: 34px; border-radius: 50%; margin: 0 auto; }
+  .lab { font: 400 8.5px Montserrat; text-align: center; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 4px; }
+  .k1{background:#1a73e8}.k2{background:#ea4335}.k3{background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af)}.k4{background:#25d366}.k5{background:#000;box-shadow:inset 0 0 0 1px #444}
+  .k6{background:#ff6f00}.k7{background:#e50914}.k8{background:#fff}.k9{background:#7b1fa2}.k10{background:#00a884}.k11{background:#ffbf00}.k12{background:#4285f4}.k13{background:#ff5a5f}.k14{background:#0f9d58}
+  .mono .ico { filter: grayscale(1) brightness(1.15) contrast(.9); }
+  /* B: text list */
+  .list .it { display: flex; align-items: center; gap: 12px; padding: 7px 0; }
+  .list .it .ico { width: 22px; height: 22px; margin: 0; flex: none; }
+  .list .it span { font: 400 16px Montserrat; }
+  .list .letter { font: 800 9px Montserrat; color: rgba(255,255,255,.45); margin: 10px 0 2px; }
+  .idx { position: absolute; right: 6px; top: 60px; bottom: 70px; display: flex; flex-direction: column; justify-content: space-between; font: 500 6px Montserrat; color: rgba(255,255,255,.45); text-align: center; }
+  /* C: pages */
+  .dots { position: absolute; bottom: 54px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; }
+  .dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.35); } .dots i.on { background: #fff; width: 14px; border-radius: 3px; }
+</style></head><body>
+<h1>App drawer: three directions</h1>
+<p class="sub">Drawn on the cover screen with your real apps. All three drop the guessed categories, which were often wrong (Claude and Gboard under "Work"), and the boxed glass panel, so apps sit straight on the frosted wallpaper. Search, long-press menus and the inner screen's two columns stay as they are. <a href="drawer-now.png">Your drawer right now</a>.</p>
+<div class="row">
+
+  <div class="col">
+    <div class="cover">
+      <div class="status"><span>14:14</span><span>79</span></div>
+      <div style="position:absolute;left:18px;right:18px;top:34px">
+        <div class="caps" style="margin-bottom:10px">RECENT</div>
+        <div class="grid">
+          <div><div class="ico k6" style="background:#00c389"></div><div class="lab">Kalshi</div></div>
+          <div><div class="ico" style="background:#1877f2"></div><div class="lab">Facebook</div></div>
+          <div><div class="ico k2"></div><div class="lab">YT Music</div></div>
+          <div><div class="ico k8" style="box-shadow:inset 0 0 0 5px #c00"></div><div class="lab">BofA</div></div>
+        </div>
+        <div style="height:1px;background:rgba(255,255,255,.12);margin:16px 0 12px"></div>
+        <div class="grid">
+          <div><div class="ico k13"></div><div class="lab">Airbnb</div></div>
+          <div><div class="ico k5"></div><div class="lab">Aria</div></div>
+          <div><div class="ico k10"></div><div class="lab">AVNC</div></div>
+          <div><div class="ico k12"></div><div class="lab">Adobe Scan</div></div>
+          <div><div class="ico k11"></div><div class="lab">Beli</div></div>
+          <div><div class="ico k1"></div><div class="lab">Bixby</div></div>
+          <div><div class="ico k9"></div><div class="lab">Browser</div></div>
+          <div><div class="ico k6"></div><div class="lab">Buffalo Wild…</div></div>
+          <div><div class="ico k14"></div><div class="lab">Calculator</div></div>
+          <div><div class="ico k12"></div><div class="lab">Calendar</div></div>
+          <div><div class="ico k6"></div><div class="lab">Claude</div></div>
+          <div><div class="ico k1"></div><div class="lab">Clock</div></div>
+          <div><div class="ico k5"></div><div class="lab">Camera</div></div>
+          <div><div class="ico k8"></div><div class="lab">Cardo</div></div>
+          <div><div class="ico k12"></div><div class="lab">Consumers</div></div>
+          <div><div class="ico k9"></div><div class="lab">Creative…</div></div>
+        </div>
+      </div>
+      <div class="idx"><span>A</span><span>C</span><span>D</span><span>F</span><span>G</span><span>H</span><span>K</span><span>L</span><span>M</span><span>N</span><span>P</span><span>R</span><span>S</span><span>T</span><span>U</span><span>W</span><span>Z</span></div>
+      <div class="search">Search</div>
+    </div>
+    <h2><span class="tag">A</span>A–Z grid, open and quiet</h2>
+    <p>The same icon grid, but in plain alphabetical order with no categories and no box around it. There's more space between icons and smaller labels. Your four most recent apps sit on top, and a faint A–Z strip runs down the right edge. Tapping a letter in the strip jumps there; it isn't a scrubber, so there are no accidental launches.</p>
+  </div>
+
+  <div class="col">
+    <div class="cover list">
+      <div class="status"><span>14:14</span><span>79</span></div>
+      <div style="position:absolute;left:22px;right:30px;top:34px">
+        <div class="letter">A</div>
+        <div class="it"><i class="ico k12"></i><span>Adobe Scan</span></div>
+        <div class="it"><i class="ico k13"></i><span>Airbnb</span></div>
+        <div class="it"><i class="ico k5"></i><span>Aria</span></div>
+        <div class="it"><i class="ico k10"></i><span>AVNC</span></div>
+        <div class="letter">B</div>
+        <div class="it"><i class="ico k11"></i><span>Beli</span></div>
+        <div class="it"><i class="ico k1"></i><span>Bixby</span></div>
+        <div class="it"><i class="ico k8" style="box-shadow:inset 0 0 0 4px #c00"></i><span>BofA</span></div>
+        <div class="it"><i class="ico k9"></i><span>Browser</span></div>
+        <div class="it"><i class="ico k6"></i><span>Buffalo Wild Wings</span></div>
+        <div class="letter">C</div>
+        <div class="it"><i class="ico k14"></i><span>Calculator</span></div>
+        <div class="it"><i class="ico k12"></i><span>Calendar</span></div>
+        <div class="it"><i class="ico k5"></i><span>Camera</span></div>
+        <div class="it"><i class="ico k6"></i><span>Claude</span></div>
+      </div>
+      <div class="idx"><span>A</span><span>C</span><span>D</span><span>F</span><span>G</span><span>H</span><span>K</span><span>L</span><span>M</span><span>N</span><span>P</span><span>R</span><span>S</span><span>T</span><span>U</span><span>W</span><span>Z</span></div>
+      <div class="search">Search</div>
+    </div>
+    <h2><span class="tag">B</span>Names first</h2>
+    <p>A straight, flat list (not the curved one you turned down): each app's name in Montserrat with a small icon beside it, A to Z, under letter headings. Full names fit, nothing is cut off, and colour is reduced to small dots. It's the closest to Olauncher's calm, but you'll see fewer apps per screen than with a grid.</p>
+  </div>
+
+  <div class="col">
+    <div class="cover mono">
+      <div class="status"><span>14:14</span><span>79</span></div>
+      <div style="position:absolute;left:18px;right:18px;top:40px">
+        <div class="grid" style="gap:22px 4px">
+          <div><div class="ico k12"></div><div class="lab">Adobe Scan</div></div>
+          <div><div class="ico k13"></div><div class="lab">Airbnb</div></div>
+          <div><div class="ico k5"></div><div class="lab">Aria</div></div>
+          <div><div class="ico k10"></div><div class="lab">AVNC</div></div>
+          <div><div class="ico k11"></div><div class="lab">Beli</div></div>
+          <div><div class="ico k1"></div><div class="lab">Bixby</div></div>
+          <div><div class="ico k8"></div><div class="lab">BofA</div></div>
+          <div><div class="ico k9"></div><div class="lab">Browser</div></div>
+          <div><div class="ico k6"></div><div class="lab">Buffalo Wild…</div></div>
+          <div><div class="ico k14"></div><div class="lab">Calculator</div></div>
+          <div><div class="ico k12"></div><div class="lab">Calendar</div></div>
+          <div><div class="ico k5"></div><div class="lab">Camera</div></div>
+          <div><div class="ico k8"></div><div class="lab">Cardo</div></div>
+          <div><div class="ico k6"></div><div class="lab">Claude</div></div>
+          <div><div class="ico k1"></div><div class="lab">Clock</div></div>
+          <div><div class="ico k12"></div><div class="lab">Consumers</div></div>
+          <div><div class="ico k9"></div><div class="lab">Creative…</div></div>
+          <div><div class="ico k10"></div><div class="lab">Deel</div></div>
+          <div><div class="ico k7"></div><div class="lab">DoorDash</div></div>
+          <div><div class="ico k5"></div><div class="lab">DJI Mimo</div></div>
+        </div>
+      </div>
+      <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="search">Search</div>
+    </div>
+    <h2><span class="tag">C</span>Calm pages</h2>
+    <p>A–Z on pages of 20 that you swipe sideways, like One UI's drawer, with page dots. Icons show in soft greyscale and only get their colour while you press one, so the drawer reads as calm texture rather than a wall of logos. There's no long scroll: you're never more than a few swipes from any app, and search is still one tap away.</p>
+  </div>
+
+</div>
+</body></html>

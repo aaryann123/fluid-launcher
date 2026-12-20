@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Fluid cover: motion ideas</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #0b0c10; color: #ddd; font-family: Montserrat, sans-serif; padding: 32px; }
+  h1 { font-weight: 500; font-size: 20px; margin: 0 0 6px; }
+  p.sub { color: #888; font-size: 13px; margin: 0 0 28px; max-width: 860px; line-height: 1.5; }
+  .row { display: flex; gap: 44px; flex-wrap: wrap; }
+  .col { width: 250px; }
+  .col h2 { font-size: 15px; font-weight: 800; margin: 16px 0 6px; }
+  .col p { font-size: 12.5px; color: #a0a0a0; line-height: 1.55; margin: 0; }
+  .tag { display: inline-block; font: 800 11px Montserrat; background: #fff; color: #000; border-radius: 4px; padding: 2px 6px; margin-right: 6px; }
+  .cover { position: relative; width: 246px; height: 576px; border-radius: 26px; overflow: hidden; color: #fff; box-shadow: 0 0 0 1px #262626;
+    background: linear-gradient(#e9dfc8, #cdbf9f 60%, #8f8470); }
+  .wall { position: absolute; inset: -20px; background:
+      radial-gradient(40% 18% at 45% 55%, #c8552c 0%, #9d4426 40%, transparent 75%),
+      radial-gradient(60% 14% at 50% 82%, #b04b2a 0%, transparent 75%); }
+  .cover * { text-shadow: 0 1px 4px rgba(0,0,0,.55); }
+  .status { position: absolute; top: 9px; left: 18px; right: 18px; font: 500 8px Montserrat; display: flex; justify-content: space-between; z-index: 2; }
+  .clock { position: absolute; left: 14px; top: 36px; }
+  .big { font: 800 21px Montserrat; } .big span { font-weight: 400; }
+  .greet { font: 400 9px/1.2 Montserrat; margin-top: 3px; } .greet b { font-weight: 800; display: block; }
+  .hair { width: 72px; height: 1px; background: rgba(255,255,255,.8); margin: 7px 0 6px; transform-origin: left; }
+  .caps { font: 500 5px Montserrat; letter-spacing: .22em; }
+  .dock { position: absolute; right: 6px; top: 90px; bottom: 30px; width: 26px; border-radius: 16px; background: rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.35); display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; }
+  .ic { width: 15px; height: 15px; border-radius: 50%; display: block; }
+  .c1{background:#1a73e8}.c2{background:#fff;box-shadow:inset 0 0 0 4px #1a73e8}.c3{background:#eee}.c4{background:#222}.c5{background:#fff;box-shadow:inset 0 0 0 4px #34a853}
+  .c6{background:#556}.c7{background:#f00}.c8{background:linear-gradient(45deg,#f9a,#c3f)}.c9{background:#25d366}.c10{background:#fff}.c11{background:#000}.c12{background:#e0663e}
+  .hint { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); width: 70px; height: 3px; border-radius: 2px; background: #fff; }
+
+  /* A: tilt parallax. Layers move by depth as the "phone" tilts. */
+  .tilt .wall  { animation: wall 6s ease-in-out infinite; }
+  .tilt .clock { animation: near 6s ease-in-out infinite; }
+  .tilt .dock  { animation: mid 6s ease-in-out infinite; }
+  @keyframes wall { 0%,100% { transform: translate(6px, 4px) } 50% { transform: translate(-6px, -4px) } }
+  @keyframes near { 0%,100% { transform: translate(-5px, -3px) } 50% { transform: translate(5px, 3px) } }
+  @keyframes mid  { 0%,100% { transform: translate(-2px, -1px) } 50% { transform: translate(2px, 1px) } }
+
+  /* B: coming home. Loops every 4s: app shrinks away, then the home assembles. */
+  .home .app { position: absolute; inset: 0; background: #f4f4f4; border-radius: 26px; animation: app 4s infinite; z-index: 3; }
+  @keyframes app { 0%,15% { transform: scale(1); opacity: 1 } 30% { transform: scale(.25) translate(260px, 300px); opacity: 0 } 100% { opacity: 0; transform: scale(.25) translate(260px,300px) } }
+  .home .s { opacity: 0; animation: rise 4s infinite; }
+  .home .s1 { animation-delay: 0s } .home .s2 { animation-delay: .06s } .home .s3 { animation-delay: .12s } .home .s4 { animation-delay: .18s }
+  @keyframes rise { 0%,26% { opacity: 0; transform: translateY(14px) } 40%,92% { opacity: 1; transform: none } 100% { opacity: 1 } }
+  .home .hair { animation: draw 4s infinite; } @keyframes draw { 0%,30% { transform: scaleX(0) } 46%,100% { transform: scaleX(1) } }
+  .home .dock .ic { animation: pop 4s infinite; transform: translateX(30px); opacity: 0; }
+  @keyframes pop { 0%,26% { transform: translateX(30px); opacity: 0 } 38%,100% { transform: none; opacity: 1 } }
+
+  /* C: touch life. A finger runs down the dock; icons spring, and the clock breathes at the minute. */
+  .touch .finger { position: absolute; right: 2px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.35); top: 120px; animation: finger 3.2s ease-in-out infinite; z-index: 3; }
+  @keyframes finger { 0% { top: 110px; opacity: 0 } 10% { opacity: 1 } 80% { top: 470px; opacity: 1 } 90%,100% { top: 470px; opacity: 0 } }
+  .touch .dock .ic { animation: bump 3.2s ease-in-out infinite; }
+  @keyframes bump { 0%,100% { transform: scale(1) } 6% { transform: scale(1.7) translateX(-3px) } 14% { transform: scale(1) } }
+  .touch .press { animation: squish 1.6s infinite; display: inline-block; }
+  @keyframes squish { 0%,60%,100% { transform: scale(1) } 70% { transform: scale(.94) } 82% { transform: scale(1.03) } }
+</style></head><body>
+<h1>Cover screen: motion that keeps the layout</h1>
+<p class="sub">The layout stays as it is now. Each idea adds movement, and each preview loops. You can pick any mix. All of it is draw-only work, like the rest of Fluid's motion, so it shouldn't cost smoothness. A and B would also work on the inner screen.</p>
+<div class="row">
+
+  <div class="col">
+    <div class="cover tilt">
+      <div class="wall"></div>
+      <div class="status"><span>14:02</span><span>80</span></div>
+      <div class="clock"><div class="big">TWO <span>02</span></div><div class="greet">Have a beautiful<b>Friday</b></div><div class="hair"></div><div class="caps">18 DECEMBER · ⏰ MON 08:45 · ⚡ 80%</div></div>
+      <div class="dock"><i class="ic c1"></i><i class="ic c2"></i><i class="ic c3"></i><i class="ic c4"></i><i class="ic c5"></i><i class="ic c6"></i><i class="ic c7"></i><i class="ic c8"></i><i class="ic c9"></i><i class="ic c10"></i><i class="ic c11"></i><i class="ic c12"></i></div>
+      <div class="hint"></div>
+    </div>
+    <h2><span class="tag">A</span>Tilt depth</h2>
+    <p>When you tilt the phone, the clock and dock drift a few pixels against the wallpaper, as if they float above it, like iPhone's parallax. It's subtle and always on while the home is showing. The motion sensor is only read while you're looking at the home, so the battery cost is tiny. (The wallpaper itself can only drift if Samsung allows it. If not, just the clock and dock move.)</p>
+  </div>
+
+  <div class="col">
+    <div class="cover home">
+      <div class="wall"></div>
+      <div class="status"><span>14:02</span><span>80</span></div>
+      <div class="clock"><div class="big s s1">TWO <span>02</span></div><div class="greet s s2">Have a beautiful<b>Friday</b></div><div class="hair"></div><div class="caps s s3">18 DECEMBER · ⏰ MON 08:45 · ⚡ 80%</div></div>
+      <div class="dock"><i class="ic c1" style="animation-delay:0s"></i><i class="ic c2" style="animation-delay:.03s"></i><i class="ic c3" style="animation-delay:.06s"></i><i class="ic c4" style="animation-delay:.09s"></i><i class="ic c5" style="animation-delay:.12s"></i><i class="ic c6" style="animation-delay:.15s"></i><i class="ic c7" style="animation-delay:.18s"></i><i class="ic c8" style="animation-delay:.21s"></i><i class="ic c9" style="animation-delay:.24s"></i><i class="ic c10" style="animation-delay:.27s"></i><i class="ic c11" style="animation-delay:.30s"></i><i class="ic c12" style="animation-delay:.33s"></i></div>
+      <div class="app"></div>
+      <div class="hint"></div>
+    </div>
+    <h2><span class="tag">B</span>Coming home</h2>
+    <p>Each time you go home (from an app or on unlock), the home assembles itself instead of just appearing. The clock, greeting and date rise in one after another, the hairline draws itself, and the dock icons slide in from the edge top to bottom. It all takes about half a second, so it never slows you down.</p>
+  </div>
+
+  <div class="col">
+    <div class="cover touch">
+      <div class="wall"></div>
+      <div class="status"><span>14:02</span><span>80</span></div>
+      <div class="clock"><div class="big press">TWO <span>02</span></div><div class="greet">Have a beautiful<b>Friday</b></div><div class="hair"></div><div class="caps">18 DECEMBER · ⏰ MON 08:45 · ⚡ 80%</div></div>
+      <div class="dock"><i class="ic c1" style="animation-delay:.0s"></i><i class="ic c2" style="animation-delay:.08s"></i><i class="ic c3" style="animation-delay:.16s"></i><i class="ic c4" style="animation-delay:.24s"></i><i class="ic c5" style="animation-delay:.32s"></i><i class="ic c6" style="animation-delay:.40s"></i><i class="ic c7" style="animation-delay:.48s"></i><i class="ic c8" style="animation-delay:.56s"></i><i class="ic c9" style="animation-delay:.64s"></i><i class="ic c10" style="animation-delay:.72s"></i><i class="ic c11" style="animation-delay:.80s"></i><i class="ic c12" style="animation-delay:.88s"></i></div>
+      <div class="finger"></div>
+      <div class="hint"></div>
+    </div>
+    <h2><span class="tag">C</span>Everything answers touch</h2>
+    <p>Things you press squish a little and spring back: the clock, the date, the Now Playing buttons, and the dock icons as you tap them. The dock magnify gets a springier follow as you slide, with a soft tick for each icon. Today only the dock and the drawer icons react, while the clock and date just open things.</p>
+  </div>
+
+</div>
+</body></html>

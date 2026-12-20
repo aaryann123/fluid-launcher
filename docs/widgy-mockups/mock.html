@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:900px;height:1000px;overflow:hidden;font-family:Inter,sans-serif;color:#fff;
+ background:radial-gradient(120% 80% at 20% 0%,#3a2f5c 0%,#161827 45%,#0b0c12 100%)}
+.screen{display:none;padding:58px 44px 0;height:100%;position:relative}
+.status{position:absolute;top:16px;left:44px;right:44px;display:flex;justify-content:space-between;font-size:15px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.w{border-radius:30px;background:rgba(255,255,255,.07);border:.5px solid rgba(255,255,255,.14);padding:22px;height:330px;overflow:hidden;position:relative}
+.wide{grid-column:span 4}.half{grid-column:span 2}
+.mono{font-family:'JetBrains Mono',monospace}
+.dim{color:rgba(255,255,255,.5)}
+.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:34px;text-align:center}
+.ic{width:96px;height:96px;border-radius:24px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:48px}
+.lbl{font-size:13px;font-weight:300;margin-top:8px;color:rgba(255,255,255,.85)}
+.dock{position:absolute;bottom:26px;left:44px;right:44px;height:132px;border-radius:40px;background:rgba(255,255,255,.12);display:flex;justify-content:space-around;align-items:center}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}.bar i{display:block;height:100%;background:#fff;border-radius:3px}
+</style></head><body>
+
+<!-- PAGE A: terminal stats + typographic date -->
+<div class="screen" id="a">
+ <div class="status"><span>9:41</span><span><i class="ti ti-wifi"></i> <i class="ti ti-battery-3"></i> 82%</span></div>
+ <div class="grid">
+  <div class="w half" style="background:rgba(0,0,0,.45)">
+   <div class="mono" style="font-size:15px;line-height:1.75">
+    <div style="color:#7CFC9A">fold7 <span class="dim">~</span> $ status</div>
+    <div><span class="dim">battery </span> ████████░░ 82%</div>
+    <div><span class="dim">storage </span> ██████░░░░ 312/512G</div>
+    <div><span class="dim">memory  </span> ████░░░░░░ 4.1/12G</div>
+    <div><span class="dim">screen  </span> 3h 12m <span style="color:#FF9F0A">▲18%</span></div>
+    <div><span class="dim">wifi    </span> Home-5G · 412 Mb/s</div>
+    <div><span class="dim">uptime  </span> 6d 4h</div>
+    <div style="color:#7CFC9A">$ <span style="background:#fff;color:#000">&nbsp;</span></div>
+   </div>
+  </div>
+  <div class="w half" style="display:flex;flex-direction:column;justify-content:space-between">
+   <div style="font-size:16px;font-weight:500;color:#FF453A;letter-spacing:2px">SUNDAY</div>
+   <div style="font-size:150px;font-weight:200;line-height:.85;letter-spacing:-6px">20</div>
+   <div>
+    <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px"><span>December</span><span class="dim">65% of month</span></div>
+    <div class="bar"><i style="width:65%"></i></div>
+    <div style="font-size:14px;margin-top:14px" class="dim">Next · Dinner with Sam, 7:30 PM</div>
+   </div>
+  </div>
+  <div class="w wide" style="height:250px">
+   <div style="display:flex;justify-content:space-between;align-items:baseline">
+    <div style="font-size:17px;font-weight:500">Today</div><div class="dim" style="font-size:14px">3 events · 2 free hours</div>
+   </div>
+   <div style="position:relative;height:120px;margin-top:30px">
+    <div style="position:absolute;top:50px;left:0;right:0;height:2px;background:rgba(255,255,255,.15)"></div>
+    <div style="position:absolute;top:28px;left:8%;width:14%;height:46px;border-radius:12px;background:#0A84FF;padding:6px 10px;font-size:13px">Gym<br><span style="opacity:.75">8–9</span></div>
+    <div style="position:absolute;top:28px;left:38%;width:20%;height:46px;border-radius:12px;background:#BF5AF2;padding:6px 10px;font-size:13px">Standup<br><span style="opacity:.75">12–1:30</span></div>
+    <div style="position:absolute;top:28px;left:76%;width:16%;height:46px;border-radius:12px;background:#FF9F0A;padding:6px 10px;font-size:13px">Dinner<br><span style="opacity:.75">7:30</span></div>
+    <div style="position:absolute;top:14px;left:30%;width:2px;height:74px;background:#FF453A"></div>
+    <div style="position:absolute;top:4px;left:30%;transform:translateX(-50%);width:12px;height:12px;border-radius:6px;background:#FF453A"></div>
+    <div class="dim" style="position:absolute;top:100px;left:0;right:0;display:flex;justify-content:space-between;font-size:12px"><span>6a</span><span>9a</span><span>12p</span><span>3p</span><span>6p</span><span>9p</span><span>12a</span></div>
+   </div>
+  </div>
+ </div>
+ <div class="icons">
+  <div><div class="ic" style="background:linear-gradient(#5AC8FA,#007AFF)"><i class="ti ti-message-circle-filled"></i></div><div class="lbl">Messages</div></div>
+  <div><div class="ic" style="background:#fff;color:#000"><i class="ti ti-brand-chrome"></i></div><div class="lbl">Chrome</div></div>
+  <div><div class="ic" style="background:#000"><i class="ti ti-music"></i></div><div class="lbl">Raaga</div></div>
+  <div><div class="ic" style="background:#4A154B"><i class="ti ti-brand-slack"></i></div><div class="lbl">Slack</div></div>
+ </div>
+ <div class="dock">
+  <div class="ic" style="background:linear-gradient(#65DB6C,#34C759)"><i class="ti ti-phone-filled"></i></div>
+  <div class="ic" style="background:linear-gradient(#8E8E93,#3A3A3C)"><i class="ti ti-camera-filled"></i></div>
+  <div class="ic" style="background:linear-gradient(#FF6B5E,#FF3B30)"><i class="ti ti-brand-youtube-filled"></i></div>
+  <div class="ic" style="background:linear-gradient(#5AC8FA,#007AFF)"><i class="ti ti-mail-filled"></i></div>
+ </div>
+</div>
+
+<!-- PAGE B: year dots + rings + weather curve -->
+<div class="screen" id="b">
+ <div class="status"><span>9:41</span><span><i class="ti ti-wifi"></i> <i class="ti ti-battery-3"></i> 82%</span></div>
+ <div class="grid">
+  <div class="w half">
+   <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px">
+    <span style="font-size:30px;font-weight:600">2026</span><span class="dim" style="font-size:14px">11 days left · 97%</span>
+   </div>
+   <div id="dots" style="display:grid;grid-template-columns:repeat(24,1fr);gap:5px"></div>
+  </div>
+  <div class="w half" style="display:flex;align-items:center;gap:22px">
+   <svg width="190" height="190" viewBox="0 0 190 190">
+    <g fill="none" stroke-width="16" stroke-linecap="round" transform="rotate(-90 95 95)">
+     <circle cx="95" cy="95" r="84" stroke="rgba(255,55,95,.25)"/><circle cx="95" cy="95" r="84" stroke="#FF375F" stroke-dasharray="433 528"/>
+     <circle cx="95" cy="95" r="64" stroke="rgba(48,209,88,.25)"/><circle cx="95" cy="95" r="64" stroke="#30D158" stroke-dasharray="241 402"/>
+     <circle cx="95" cy="95" r="44" stroke="rgba(100,210,255,.25)"/><circle cx="95" cy="95" r="44" stroke="#64D2FF" stroke-dasharray="110 276"/>
+    </g>
+   </svg>
+   <div style="font-size:14px;line-height:2.1">
+    <div><span style="color:#FF375F">●</span> Battery <b>82%</b></div>
+    <div><span style="color:#30D158">●</span> Day <b>60%</b></div>
+    <div><span style="color:#64D2FF">●</span> Screen <b>3h 12m</b></div>
+    <div class="dim" style="font-size:12px;margin-top:6px">goal 8h · 40% used</div>
+   </div>
+  </div>
+  <div class="w wide" style="height:236px">
+   <div style="display:flex;justify-content:space-between">
+    <div><div style="font-size:17px;font-weight:500">Now</div><div style="font-size:64px;font-weight:200;line-height:1;letter-spacing:-2px">54°</div><div class="dim" style="font-size:14px">Clear · H 61° L 42°</div></div>
+    <div style="text-align:right;font-size:14px;line-height:1.9" class="dim"><div><i class="ti ti-sunrise"></i> 7:24</div><div><i class="ti ti-sunset"></i> 5:26</div><div><i class="ti ti-droplet"></i> 0%</div></div>
+   </div>
+   <svg width="100%" height="60" viewBox="0 0 800 90" preserveAspectRatio="none" style="margin-top:4px">
+    <path d="M0 70 C80 66 140 50 220 34 S360 10 420 14 S560 40 640 58 S760 72 800 74" fill="none" stroke="#fff" stroke-width="3"/>
+    <circle cx="220" cy="34" r="7" fill="#FFD60A"/>
+   </svg>
+   <div class="dim" style="display:flex;justify-content:space-between;font-size:12px;margin-top:-4px"><span>Now</span><span>12p</span><span>3p</span><span>6p</span><span>9p</span><span>12a</span></div>
+  </div>
+ </div>
+ <div class="icons">
+  <div><div class="ic" style="background:#fff;color:#FF3B30;flex-direction:column;font-size:15px;font-weight:600">SUN<span style="color:#000;font-size:42px;font-weight:300;line-height:1">20</span></div><div class="lbl">Calendar</div></div>
+  <div><div class="ic" style="background:linear-gradient(#FFD60A,#FF9F0A)"><i class="ti ti-notes"></i></div><div class="lbl">Notes</div></div>
+  <div><div class="ic" style="background:linear-gradient(#8E8E93,#3A3A3C)"><i class="ti ti-settings-filled"></i></div><div class="lbl">Settings</div></div>
+  <div><div class="ic" style="background:#000"><i class="ti ti-clock"></i></div><div class="lbl">Clock</div></div>
+ </div>
+ <div class="dock">
+  <div class="ic" style="background:linear-gradient(#65DB6C,#34C759)"><i class="ti ti-phone-filled"></i></div>
+  <div class="ic" style="background:linear-gradient(#8E8E93,#3A3A3C)"><i class="ti ti-camera-filled"></i></div>
+  <div class="ic" style="background:linear-gradient(#FF6B5E,#FF3B30)"><i class="ti ti-brand-youtube-filled"></i></div>
+  <div class="ic" style="background:linear-gradient(#5AC8FA,#007AFF)"><i class="ti ti-mail-filled"></i></div>
+ </div>
+</div>
+
+<script>
+const p=(location.hash||'#a').slice(1);document.getElementById(p).style.display='block';
+const d=document.getElementById('dots');if(d){for(let i=0;i<365;i++){const s=document.createElement('div');s.style.cssText='aspect-ratio:1;border-radius:50%;background:'+(i<353?'rgba(255,255,255,.85)':i==353?'#FF453A':'rgba(255,255,255,.15)');d.appendChild(s)}}
+</script>
+</body></html>

@@ -29,5 +29,10 @@ class DockTest {
         assertNull(dock.hit(-120f, 1f))
         assertNull(dock.hit(620f, 1f))
     }
-}
 
+    @Test fun twoColumnsGrowLess() { // 52dp icons at 1.4x grow 10.4dp a side, inside the 14dp gap
+        val grid = DockMath(n = 6, slot = 100f, base = 80f, magnify = 1.4f)
+        assertEquals(1.4f, grid.scale(3, centre(3), 1f), 0.001f)
+        assertEquals(3, grid.hit(centre(3), 1f))
+    }
+}

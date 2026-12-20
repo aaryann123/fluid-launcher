@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Fluid cover screen: three looks</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #0b0c10; color: #ddd; font-family: Montserrat, sans-serif; padding: 32px; }
+  h1 { font-weight: 500; font-size: 20px; margin: 0 0 6px; }
+  p.sub { color: #888; font-size: 13px; margin: 0 0 28px; max-width: 900px; line-height: 1.5; }
+  .row { display: flex; gap: 40px; flex-wrap: wrap; }
+  .col { width: 250px; }
+  .col h2 { font-size: 15px; font-weight: 800; margin: 16px 0 6px; }
+  .col p { font-size: 12.5px; color: #a0a0a0; line-height: 1.55; margin: 0; }
+  .tag { display: inline-block; font: 800 11px Montserrat; background: #fff; color: #000; border-radius: 4px; padding: 2px 6px; margin-right: 6px; }
+  /* cover: ~411 x 960 dp, drawn at 0.6 */
+  .cover { position: relative; width: 246px; height: 576px; border-radius: 26px; overflow: hidden; color: #fff; box-shadow: 0 0 0 1px #262626;
+    background: radial-gradient(70% 30% at 45% 55%, #c8552c 0%, #9d4426 35%, transparent 70%),
+                radial-gradient(90% 25% at 50% 80%, #b04b2a 0%, transparent 70%),
+                linear-gradient(#e9dfc8, #cdbf9f 60%, #8f8470); }
+  .cover * { text-shadow: 0 1px 4px rgba(0,0,0,.55); }
+  .status { position: absolute; top: 9px; left: 18px; right: 18px; font: 500 8px Montserrat; display: flex; justify-content: space-between; }
+  .caps { font: 500 6.5px Montserrat; letter-spacing: .22em; }
+  .hair { height: 1px; background: rgba(255,255,255,.8); }
+  .dock { position: absolute; right: 6px; border-radius: 16px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; }
+  .dock.h { flex-direction: row; }
+  .ic { width: 15px; height: 15px; border-radius: 50%; }
+  .c1{background:#1a73e8}.c2{background:#fff;box-shadow:inset 0 0 0 4px #1a73e8}.c3{background:#eee}.c4{background:#222}.c5{background:#fff;box-shadow:inset 0 0 0 4px #34a853}
+  .c6{background:#556}.c7{background:#f00}.c8{background:linear-gradient(45deg,#f9a,#c3f)}.c9{background:#25d366}.c10{background:#fff}.c11{background:#000}.c12{background:#e0663e}
+  .art { width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(135deg, #3a6, #135); flex: none; }
+  .btn { width: 18px; height: 18px; border-radius: 50%; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); font: 500 7px/18px Montserrat; text-align: center; }
+  .hint { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); width: 70px; height: 3px; border-radius: 2px; background: #fff; }
+</style></head><body>
+<h1>Cover screen: three bolder looks</h1>
+<p class="sub">The cover screen is tall and narrow. Right now it's the inner screen's layout squeezed down: a small clock in the top corner and a full-height dock, with empty space in between. Each look below gives the cover a layout of its own. Swipes, drawer and widgets stay the same. Drawn on a light wallpaper like yours.</p>
+<div class="row">
+
+  <!-- now -->
+  <div class="col">
+    <div class="cover">
+      <div class="status"><span>14:02</span><span>80</span></div>
+      <div style="position:absolute;left:14px;top:36px">
+        <div style="font:800 21px Montserrat">TWO <span style="font-weight:400">02</span></div>
+        <div style="font:400 9px/1.2 Montserrat;margin-top:3px">Have a beautiful<br><b style="font-weight:800">Friday</b></div>
+        <div class="hair" style="width:72px;margin:7px 0 6px"></div>
+        <div class="caps" style="font-size:5px">18 DECEMBER · ⏰ MON 08:45 · ⚡ 80%</div>
+      </div>
+      <div class="dock" style="top:90px;bottom:30px;width:26px"><i class="ic c1"></i><i class="ic c2"></i><i class="ic c3"></i><i class="ic c4"></i><i class="ic c5"></i><i class="ic c6"></i><i class="ic c7"></i><i class="ic c8"></i><i class="ic c9"></i><i class="ic c10"></i><i class="ic c11"></i><i class="ic c12"></i></div>
+      <div class="hint"></div>
+    </div>
+    <h2>Now</h2>
+    <p>For comparison.</p>
+  </div>
+
+  <!-- A poster -->
+  <div class="col">
+    <div class="cover">
+      <div class="status"><span>14:02</span><span>80</span></div>
+      <div style="position:absolute;left:14px;top:40px;right:14px">
+        <div style="font:800 64px/.88 Montserrat;letter-spacing:-.01em">TWO</div>
+        <div style="font:400 64px/.95 Montserrat">02<span style="font:500 9px Montserrat;letter-spacing:.2em;vertical-align:42px;margin-left:4px">PM</span></div>
+        <div style="font:400 13px/1.2 Montserrat;margin-top:10px">Have a beautiful <b style="font-weight:800">Friday</b></div>
+        <div class="hair" style="width:110px;margin:10px 0 8px"></div>
+        <div class="caps">18 DECEMBER &nbsp; ⏰ MON 08:45 &nbsp; ⚡ 80%</div>
+        <div style="margin-top:22px"><div class="caps" style="opacity:.8">NEXT</div>
+          <div style="font:400 11px Montserrat;margin-top:4px">Stand up · <b style="font-weight:800">Mon 10:30</b></div></div>
+      </div>
+      <div class="dock h" style="left:14px;right:14px;bottom:20px;height:34px"><i class="ic c1"></i><i class="ic c2"></i><i class="ic c3"></i><i class="ic c4"></i><i class="ic c7"></i><i class="ic c9"></i></div>
+      <div class="hint"></div>
+    </div>
+    <h2><span class="tag">A</span>Poster clock</h2>
+    <p>The hour and minutes become a huge two-line poster in the top half, like a magazine cover or your lock screen. The next event goes under it. The dock becomes a short glass bar at the bottom with your first 6 apps, within thumb reach. The other apps are in the drawer, as now. It's the biggest change and the most striking.</p>
+  </div>
+
+  <!-- B thumb-first -->
+  <div class="col">
+    <div class="cover">
+      <div class="status"><span>14:02</span><span>80</span></div>
+      <div class="dock" style="top:34px;height:150px;width:62px;display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:6px 0"><i class="ic c1"></i><i class="ic c2"></i><i class="ic c3"></i><i class="ic c4"></i><i class="ic c5"></i><i class="ic c6"></i><i class="ic c7"></i><i class="ic c8"></i><i class="ic c9"></i><i class="ic c10"></i><i class="ic c11"></i><i class="ic c12"></i></div>
+      <div style="position:absolute;left:14px;right:14px;bottom:26px">
+        <div class="caps" style="opacity:.8">NEXT</div>
+        <div style="font:400 11px Montserrat;margin:4px 0 16px">Stand up · <b style="font-weight:800">Mon 10:30</b></div>
+        <div style="font:800 36px/1 Montserrat">TWO <span style="font-weight:400">02</span><span style="font:500 7px Montserrat;letter-spacing:.2em;vertical-align:22px;margin-left:3px">PM</span></div>
+        <div style="font:400 12px/1.2 Montserrat;margin-top:5px">Have a beautiful<br><b style="font-weight:800">Friday</b></div>
+        <div class="hair" style="width:96px;margin:9px 0 7px"></div>
+        <div class="caps">18 DECEMBER &nbsp; ⏰ MON 08:45 &nbsp; ⚡ 80%</div>
+      </div>
+      <div class="hint"></div>
+    </div>
+    <h2><span class="tag">B</span>Clock low, dock high</h2>
+    <p>Everything you read sits at the bottom, where your thumb and eyes rest when you hold the folded phone: a bigger clock, the greeting, the glance row and the next event. The dock moves to the top-right as a compact two-column pill. That's fine to reach, since you open apps less often than you glance at the time. The top stays open to show your wallpaper.</p>
+  </div>
+
+  <!-- C glance column -->
+  <div class="col">
+    <div class="cover">
+      <div class="status"><span>14:02</span><span>80</span></div>
+      <div style="position:absolute;left:14px;top:36px;right:60px">
+        <div style="font:800 26px Montserrat">TWO <span style="font-weight:400">02</span></div>
+        <div style="font:400 10px/1.2 Montserrat;margin-top:3px">Have a beautiful<br><b style="font-weight:800">Friday</b></div>
+        <div class="hair" style="width:84px;margin:8px 0 7px"></div>
+        <div class="caps" style="font-size:5.5px">18 DECEMBER · ⏰ MON 08:45 · ⚡ 80%</div>
+        <div style="display:flex;gap:9px;align-items:center;margin-top:26px">
+          <div class="art"></div>
+          <div><div style="font:800 11px Montserrat">Midnight City</div><div class="caps" style="font-size:5.5px;margin-top:2px">M83</div></div>
+        </div>
+        <div style="display:flex;gap:7px;margin-top:8px"><span class="btn">⏮</span><span class="btn">▶</span><span class="btn">⏭</span></div>
+        <div style="margin-top:22px"><div class="caps" style="opacity:.8">NEXT</div>
+          <div style="font:400 10px Montserrat;margin-top:4px">Stand up · <b style="font-weight:800">Mon 10:30</b></div>
+          <div style="font:400 8px Montserrat;opacity:.75;margin-top:2px">Stand up · Tue 10:30</div></div>
+      </div>
+      <div class="dock" style="top:150px;height:250px;width:56px;display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:8px 0"><i class="ic c1"></i><i class="ic c2"></i><i class="ic c3"></i><i class="ic c4"></i><i class="ic c5"></i><i class="ic c6"></i><i class="ic c7"></i><i class="ic c8"></i><i class="ic c9"></i><i class="ic c10"></i><i class="ic c11"></i><i class="ic c12"></i></div>
+      <div class="hint"></div>
+    </div>
+    <h2><span class="tag">C</span>Inner look, on the cover</h2>
+    <p>Look A from the inner screen comes to the cover: a slightly bigger clock, Now Playing and your next events in one column down the left. The dock becomes the two-column pill, centred, so it's half as tall and leaves room for that column. It's the least risky change, and both screens would match.</p>
+  </div>
+
+</div>
+</body></html>

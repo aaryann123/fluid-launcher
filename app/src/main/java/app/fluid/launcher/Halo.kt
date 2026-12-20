@@ -23,7 +23,7 @@ import kotlin.math.roundToInt
  * path into assets/glyphs.txt.
  */
 internal val GLYPHS = mapOf(
-    "app.fluid.launcher" to "drop", "app.lumen" to "quotes", "com.Slack" to "slack-logo",
+    "app.fluid.launcher" to "drop", "app.lumen" to "alarm", "com.Slack" to "slack-logo",
     "com.Splitwise.SplitwiseMobile" to "receipt", "com.adobe.scan.android" to "scan", "com.airbnb.android" to "bed",
     "com.amazon.mShop.android.shopping" to "amazon-logo", "com.android.settings" to "gear-six",
     "com.android.vending" to "google-play-logo", "com.anthropic.claude" to "asterisk", "com.dd.doordash" to "moped",

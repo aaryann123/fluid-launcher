@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Fluid app drawer: not a grid, not a list</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #0b0c10; color: #ddd; font-family: Montserrat, sans-serif; padding: 32px; }
+  h1 { font-weight: 500; font-size: 20px; margin: 0 0 6px; }
+  p.sub { color: #888; font-size: 13px; margin: 0 0 28px; max-width: 900px; line-height: 1.5; }
+  .row { display: flex; gap: 40px; flex-wrap: wrap; }
+  .col { width: 290px; }
+  .col h2 { font-size: 15px; font-weight: 800; margin: 16px 0 6px; }
+  .col p { font-size: 12.5px; color: #a0a0a0; line-height: 1.55; margin: 0; }
+  .tag { display: inline-block; font: 800 11px Montserrat; background: #fff; color: #000; border-radius: 4px; padding: 2px 6px; margin-right: 6px; }
+  .try { color: #8ab4ff; font-size: 11.5px; margin-top: 8px; }
+  .cover { position: relative; width: 290px; height: 660px; border-radius: 28px; overflow: hidden; color: #fff; box-shadow: 0 0 0 1px #262626; touch-action: none;
+    background: radial-gradient(90% 45% at 50% 75%, #5a3e26, transparent 70%), linear-gradient(#121212, #1a1511 50%, #261d16); }
+  .status { position: absolute; top: 10px; left: 20px; right: 20px; font: 500 8px Montserrat; display: flex; justify-content: space-between; opacity: .9; z-index: 5; }
+  .search { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; padding: 0 22px; display: flex; align-items: center; font: 400 15px Montserrat; color: rgba(255,255,255,.7); z-index: 5; }
+  .b { position: absolute; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; transform: translate(-50%,-50%); will-change: transform; user-select: none; }
+  .name { position: absolute; transform: translate(-50%,0); font: 500 9px Montserrat, sans-serif; white-space: nowrap; text-shadow: 0 1px 3px #000; pointer-events: none; }
+  .ring { position: absolute; border: 1px solid rgba(255,255,255,.07); border-radius: 50%; transform: translate(-50%,-50%); pointer-events: none; }
+  .hint { position: absolute; font: 500 7px Montserrat, sans-serif; letter-spacing: .22em; color: rgba(255,255,255,.5); }
+  .letter { position: absolute; font: 500 11px Montserrat, sans-serif; color: rgba(255,255,255,.5); transform: translate(-50%,-50%); }
+  .letter.on { color: #fff; font-weight: 800; font-size: 18px; }
+</style></head><body>
+<h1>App drawer: not a grid, not a list</h1>
+<p class="sub">Three shapes drawn on the cover screen with your real apps. Each one moves: drag or hover over the phones to try them. Search stays at the bottom in all three.</p>
+<div class="row">
+  <div class="col">
+    <div class="cover" id="cloud"><div class="status"><span>14:14</span><span>79</span></div><div class="search">Search</div></div>
+    <h2><span class="tag">A</span>Bubble cloud</h2>
+    <p>Apps float as circles in one loose cloud, sized by how much you use them: your daily apps are big near the middle, rarely used ones are small dots around the edge. Drag to drift through it. Bubbles near your thumb swell and show their name, the way the dock magnifies, and the ones far away shrink.</p>
+    <div class="try">Try it: drag inside the phone.</div>
+  </div>
+  <div class="col">
+    <div class="cover" id="orbit"><div class="status"><span>14:14</span><span>79</span></div><div class="search">Search</div></div>
+    <h2><span class="tag">B</span>Orbits</h2>
+    <p>Apps sit on rings around a centre. The inner ring holds your eight most-used apps, the next ring the ones you open weekly, and the outer rings everything else. Spinning a ring with your thumb turns it like a dial, and the app at the top shows its name.</p>
+    <div class="try">Try it: drag sideways to spin the ring under the pointer.</div>
+  </div>
+  <div class="col">
+    <div class="cover" id="bloom"><div class="status"><span>14:14</span><span>79</span></div><div class="search">Search</div></div>
+    <h2><span class="tag">C</span>Letter bloom</h2>
+    <p>The drawer is an arc of letters along the right edge, where your thumb is. Slide along it, and the apps for that letter bloom out from it in a fan. Let go on an app to open it. Whole drawer, one thumb, no scrolling.</p>
+    <div class="try">Try it: move up and down near the right edge.</div>
+  </div>
+</div>
+<script>
+// Real apps from the drawer; u = rough use weight 1..5
+const APPS = [["Phone",5,"#2ecc71"],["Messages",5,"#3b82f6"],["Chrome",5,"#ea4335"],["WhatsApp",5,"#25d366"],["Instagram",4,"#dd2a7b"],["YT Music",4,"#ff0033"],["Kalshi",4,"#00c389"],["Claude",4,"#d97757"],["Camera",3,"#5f6368"],["Maps",3,"#34a853"],["Gmail",4,"#c5221f"],["Slack",3,"#611f69"],["BofA",3,"#c8102e"],["Facebook",2,"#1877f2"],["Uber",2,"#222"],["Lyft",2,"#ff00bf"],["Netflix",2,"#e50914"],["YouTube",3,"#ff0000"],["Spotify",2,"#1db954"],["Calendar",3,"#1a73e8"],["Photos",3,"#fbbc04"],["Settings",2,"#607d8b"],["Notion",2,"#444"],["Wyze",1,"#1ec8d6"],["Airbnb",1,"#ff5a5f"],["Hopper",1,"#fa6a5a"],["DoorDash",2,"#ff3008"],["Uber Eats",1,"#06c167"],["McDonald's",1,"#ffbc0d"],["Beli",1,"#ffcc00"],["Aria",1,"#333"],["Fire TV",1,"#ff6600"],["Raaga",2,"#888"],["VN",1,"#111"],["InShot",1,"#ff3b5c"],["Gallery",2,"#3d8bfd"],["DJI Mimo",1,"#111"],["Adobe Scan",1,"#e1251b"],["AVNC",1,"#00a884"],["Deel",1,"#555"],["Duo",1,"#6dc04b"],["Gboard",1,"#4285f4"],["Splitwise",1,"#1cc29f"],["Titanium",1,"#333"],["Calculator",2,"#7cb342"],["Clock",2,"#1e88e5"],["Health",1,"#00b386"],["My Files",1,"#f4b400"],["News",1,"#ff4b4b"],["Notes",1,"#ff8a00"],["Play Store",1,"#01875f"],["Life360",1,"#8b5cf6"],["Zillow",1,"#006aff"],["Termux",1,"#000"],["Verse",1,"#222"],["Lumen",1,"#111"],["Whatnot",1,"#fde047"],["Huebsch",1,"#7cc243"],["Tips",1,"#ff9800"],["Store",1,"#ec407a"]];
+const mk = (host, a, sz) => { const d = document.createElement('div'); d.className='b'; d.style.background=a[2]; d.style.width=d.style.height=sz+'px'; d.style.fontSize=(sz*.38)+'px'; d.textContent=a[0][0]; if (a[2]==='#111'||a[2]==='#000'||a[2]==='#222') d.style.boxShadow='inset 0 0 0 1px #555'; host.appendChild(d); return d; };
+const nm = (host, t) => { const n=document.createElement('div'); n.className='name'; n.textContent=t; host.appendChild(n); return n; };
+
+// A: bubble cloud on a phyllotaxis spiral, biggest in the middle
+(() => {
+  const host = document.getElementById('cloud'), W=290, H=612;
+  const sorted = [...APPS].sort((a,b)=>b[1]-a[1]);
+  const items = sorted.map((a,i) => { const r = 29*Math.sqrt(i), t = i*2.39996; return {a, x: r*Math.cos(t), y: r*Math.sin(t)*1.15, base: 17+a[1]*6, el: mk(host,a,40), n: nm(host,a[0])}; });
+  let px=0, py=0, fx=W/2, fy=H/2, drag=null;
+  function draw(){ for (const it of items){ const x=W/2+it.x+px, y=H/2+10+it.y+py; const d=Math.hypot(x-fx,y-fy); const k=Math.max(.4, 1.3-d/170); const s=it.base*k; const edge=Math.min(x, W-x, y-30, H-40-y); const e=edge<0?0:Math.min(1,edge/40);
+      it.el.style.left=x+'px'; it.el.style.top=y+'px'; it.el.style.transform=`translate(-50%,-50%) scale(${(s*e/40).toFixed(3)})`;
+      it.n.style.left=x+'px'; it.n.style.top=(y+s*e/2+3)+'px'; it.n.style.opacity = (k>1.05 && e>.8) ? 1 : 0; } }
+  host.onpointerdown=e=>{drag={x:e.clientX-px,y:e.clientY-py}; host.setPointerCapture(e.pointerId)};
+  host.onpointermove=e=>{const r=host.getBoundingClientRect(); fx=e.clientX-r.left; fy=e.clientY-r.top; if(drag){px=e.clientX-drag.x; py=e.clientY-drag.y;} draw();};
+  host.onpointerup=()=>drag=null; host.onpointerleave=()=>{fx=W/2;fy=H/2;draw()};
+  draw();
+})();
+
+// B: orbits
+(() => {
+  const host=document.getElementById('orbit'), cx=145, cy=310;
+  const sorted=[...APPS].sort((a,b)=>b[1]-a[1]);
+  const rings=[{r:62,n:8,s:34},{r:108,n:14,s:26},{r:150,n:18,s:20},{r:188,n:20,s:16}];
+  const c=document.createElement('div'); c.className='hint'; c.style.left='0'; c.style.right='0'; c.style.textAlign='center'; c.style.top=(cy-4)+'px'; c.textContent='ALL APPS'; host.appendChild(c);
+  let k=0; const R=rings.map(g=>{ const ring=document.createElement('div'); ring.className='ring'; ring.style.left=cx+'px'; ring.style.top=cy+'px'; ring.style.width=ring.style.height=2*g.r+'px'; host.appendChild(ring);
+    const its=sorted.slice(k,k+g.n).map(a=>({a,el:mk(host,a,g.s)})); k+=g.n; return {...g, its, rot:0}; });
+  const label=nm(host,''); label.style.top=(cy-62-34)+'px'; label.style.left=cx+'px';
+  function draw(){ let best=null; R.forEach((g,gi)=>g.its.forEach((it,i)=>{ const t=-Math.PI/2+g.rot+i*2*Math.PI/g.n; const x=cx+g.r*Math.cos(t), y=cy+g.r*Math.sin(t); it.el.style.left=x+'px'; it.el.style.top=y+'px';
+      const top = Math.cos(t+Math.PI/2); it.el.style.opacity = (y>612||y<24)?0.15:1; if(gi===0 && (!best||top>best.top)) best={top,it}; }));
+    label.textContent=best.it.a[0]; label.style.top=(cy-62-34)+'px'; }
+  let drag=null, ring=0;
+  host.onpointerdown=e=>{const r=host.getBoundingClientRect(); const d=Math.hypot(e.clientX-r.left-cx,e.clientY-r.top-cy); ring=R.reduce((b,g,i)=>Math.abs(g.r-d)<Math.abs(R[b].r-d)?i:b,0); drag=e.clientX; host.setPointerCapture(e.pointerId)};
+  host.onpointermove=e=>{ if(drag===null) return; R[ring].rot+=(e.clientX-drag)/R[ring].r; drag=e.clientX; draw(); };
+  host.onpointerup=()=>drag=null;
+  let t0=0; (function idle(){ if(drag===null){ R.forEach((g,i)=>g.rot+=0.0008*(i%2?-1:1)); draw(); } requestAnimationFrame(idle); })();
+})();
+
+// C: letter bloom
+(() => {
+  const host=document.getElementById('bloom'), H=612;
+  const L=[...new Set(APPS.map(a=>a[0][0].toUpperCase()))].sort();
+  const ax=-40, ay=H/2-10, R=300; // arc centre off-screen right
+  const pos=L.map((l,i)=>{ const t=(i-(L.length-1)/2)*0.052; return {l, x:ax+R*Math.cos(t), y:ay+R*Math.sin(t)*1.05}; });
+  const els=pos.map(p=>{const d=document.createElement('div'); d.className='letter'; d.textContent=p.l; d.style.left=(p.x+0)+'px'; d.style.top=p.y+'px'; host.appendChild(d); return d;});
+  const fan=[]; const h=document.createElement('div'); h.className='hint'; h.style.left='24px'; h.style.top='40px'; h.textContent='SLIDE ALONG THE LETTERS'; host.appendChild(h);
+  function show(i){ els.forEach((e,j)=>{ e.classList.toggle('on',j===i); const d=Math.abs(j-i); e.style.transform=`translate(calc(-50% - ${Math.max(0,14-d*5)}px),-50%)`; });
+    fan.forEach(f=>f.remove()); fan.length=0; const apps=APPS.filter(a=>a[0][0].toUpperCase()===L[i]); const p=pos[i];
+    apps.forEach((a,k)=>{ const n=apps.length, spread=Math.min(1.9, .42*n), t=Math.PI+(n===1?0:(k/(n-1)-.5)*spread), r=n>4?(k%2?150:96):110;
+      const x=Math.max(30,p.x-6+r*Math.cos(t)), y=Math.min(H-70,Math.max(50,p.y+r*Math.sin(t)));
+      const el=mk(host,a,44); el.style.left=(p.x-20)+'px'; el.style.top=p.y+'px'; el.style.transition='left .28s cubic-bezier(.2,1.4,.4,1), top .28s cubic-bezier(.2,1.4,.4,1), opacity .2s'; el.style.opacity=0;
+      const lab=nm(host,a[0]); lab.style.left=x+'px'; lab.style.top=(y+26)+'px'; lab.style.opacity=0; lab.style.transition='opacity .3s .12s';
+      setTimeout(()=>{ el.style.left=x+"px"; el.style.top=y+"px"; el.style.opacity=1; lab.style.opacity=1; }, 30);
+      fan.push(el,lab); }); }
+  let cur=-1; host.onpointermove=e=>{ const r=host.getBoundingClientRect(); const y=e.clientY-r.top, x=e.clientX-r.left; if(x<200) return; let i=0; pos.forEach((p,j)=>{ if(Math.abs(p.y-y)<Math.abs(pos[i].y-y)) i=j; }); if(i!==cur){cur=i; show(i);} };
+  cur=L.indexOf('C'); show(cur);
+})();
+</script>
+</body></html>

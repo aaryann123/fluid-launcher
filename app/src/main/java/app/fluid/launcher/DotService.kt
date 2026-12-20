@@ -35,5 +35,14 @@ class DotService : NotificationListenerService() {
         Dots.active = runCatching { activeNotifications }.getOrNull().orEmpty()
             .filter { !it.isOngoing && (ranking == null || !ranking.getRanking(it.key, r) || r.canShowBadge()) }
             .mapTo(HashSet()) { Dots.key(it.packageName, it.user) }
+        Inbox.slack = runCatching { activeNotifications }.getOrNull().orEmpty()
+            .filter { it.packageName == "com.Slack" && it.notification.flags and android.app.Notification.FLAG_GROUP_SUMMARY == 0 }
+            .sortedByDescending { it.postTime }
+            .mapNotNull { n ->
+                val x = n.notification.extras
+                val title = x.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString() ?: return@mapNotNull null
+                val text = (x.getCharSequence(android.app.Notification.EXTRA_BIG_TEXT) ?: x.getCharSequence(android.app.Notification.EXTRA_TEXT))?.toString().orEmpty()
+                Msg(title, text, n.postTime)
+            }
     }
 }

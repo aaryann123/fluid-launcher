@@ -84,6 +84,8 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.drawable.toBitmap
@@ -191,10 +193,14 @@ class Widgets(private val activity: Activity) {
     var generation by mutableIntStateOf(0); private set
     private var pending = -1
     private var pendingInfo: AppWidgetProviderInfo? = null
+    private var pendingPlace: ((Int) -> Unit)? = null
 
     init {
+        // Wyze's small widget only opens the app: put the "Add Wyze widget" card back so the one with a button goes there.
+        val stale = iosHosted().filter { info(it)?.provider?.className == "com.wyze.widget.DeviceSmallWidget" }.map { "aw:$it" }.toSet()
+        if (stale.isNotEmpty()) Store.iosWidgets.value = Store.iosWidgets.value.map { p -> p.map { if (it in stale) "wyze" else it } }
         // Drop ids that were allocated but never placed (cancelled binds, process death mid-configure).
-        val placed = Store.widgets.value.map { it.id }.toSet()
+        val placed = Store.widgets.value.map { it.id }.toSet() + iosHosted()
         host.appWidgetIds.filter { it !in placed }.forEach(host::deleteAppWidgetId)
     }
 
@@ -225,10 +231,16 @@ class Widgets(private val activity: Activity) {
             .sortedWith(compareBy(collator) { it.first })
     }
 
-    fun add(info: AppWidgetProviderInfo) {
+    /** The provider [cls] of [pkg], if that app is installed and offers it. */
+    fun provider(pkg: String, cls: String) = Apps.launcherApps.profiles.flatMap { manager.getInstalledProvidersForProfile(it) }
+        .firstOrNull { it.provider.packageName == pkg && it.provider.className == cls }
+
+    /** Binds and sets up [info]; [onPlaced] gets the new id (default: onto the widgets page). */
+    fun add(info: AppWidgetProviderInfo, onPlaced: ((Int) -> Unit)? = null) {
         val id = host.allocateAppWidgetId()
         pending = id
         pendingInfo = info
+        pendingPlace = onPlaced
         if (manager.bindAppWidgetIdIfAllowed(id, info.profile, info.provider, null)) return configure()
         // First widget ever: the system asks "Allow Fluid to create widgets?" (with "always allow").
         activity.startActivityForResult(bindIntent(id, info), REQ_BIND)
@@ -263,15 +275,17 @@ class Widgets(private val activity: Activity) {
 
     private fun place() {
         val info = pendingInfo ?: return
-        Store.widgets.value += PlacedWidget(pending, defaultHeightDp(info, activity))
+        pendingPlace?.invoke(pending) ?: run { Store.widgets.value += PlacedWidget(pending, defaultHeightDp(info, activity)) }
         pending = -1
         pendingInfo = null
+        pendingPlace = null
     }
 
     private fun cancel() {
         if (pending != -1) host.deleteAppWidgetId(pending)
         pending = -1
         pendingInfo = null
+        pendingPlace = null
     }
 
     fun remove(id: Int) {
@@ -293,6 +307,9 @@ class Widgets(private val activity: Activity) {
         Store.widgets.value = Store.widgets.value.map { if (it.id == id) it.copy(heightDp = heightDp) else it }
     }
 }
+
+/** Ids of real Android widgets placed on the iPhone home ("aw:<id>" in its widget lists). */
+fun iosHosted() = Store.iosWidgets.value.flatten().mapNotNull { it.removePrefix("aw:").takeIf { s -> s != it }?.toIntOrNull() }.toSet()
 
 private fun Context.dp(px: Int) = px / resources.displayMetrics.density
 
@@ -322,10 +339,14 @@ fun WidgetsPane(ui: HomeState, widgets: Widgets, modifier: Modifier) {
         Modifier.widthIn(max = 560.dp).fillMaxWidth()
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(horizontal = 16.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         val glass = LocalGlass.current
-        Text("Widgets", style = p.style(34.sp, FontWeight.SemiBold), modifier = Modifier.padding(start = 8.dp, top = 12.dp))
+        // The clock's language: spaced caps over a hairline, not a big heading.
+        Column(Modifier.padding(start = 8.dp, top = 16.dp)) {
+            Text("WIDGETS", style = p.style(12.sp, FontWeight.Medium).copy(letterSpacing = 0.25.em))
+            Box(Modifier.padding(top = 10.dp).width(56.dp).height(1.dp).background(p.text.copy(alpha = 0.8f)))
+        }
         if (placed.isEmpty()) Text("Weather, calendar, music, notes: anything your apps offer.", style = p.style(16.sp, color = p.dim),
             modifier = Modifier.padding(horizontal = 8.dp))
         // Each widget sits on a glass card (translated with the page, never scaled: see Home's page slide).
@@ -336,7 +357,7 @@ fun WidgetsPane(ui: HomeState, widgets: Widgets, modifier: Modifier) {
                 }
             }
         }
-        Text("+  Add widget", style = p.style(16.sp, FontWeight.Medium),
+        Text("+  ADD WIDGET", style = p.style(12.sp, FontWeight.Medium).copy(letterSpacing = 0.2.em),
             modifier = Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(50)).background(glass.fill)
                 .border(1.dp, glass.rim, RoundedCornerShape(50)).clickable { ui.picker = true }.padding(horizontal = 22.dp, vertical = 12.dp))
     } }

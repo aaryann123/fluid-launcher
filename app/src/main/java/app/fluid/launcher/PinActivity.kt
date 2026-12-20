@@ -27,6 +27,7 @@ class PinActivity : Activity() {
                     if (Store.favorites.value.none { it.key == key }) {
                         Store.favorites.value += Favorite(key, (s.shortLabel ?: s.longLabel ?: "Shortcut").toString())
                     }
+                    if (Store.iphone.value) IPhoneBoard.add(key)
                     Apps.toast("Added to home")
                 }
                 finish()

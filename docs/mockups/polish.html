@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Fluid polish: pick what to build</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #0b0c10; color: #ddd; font-family: Montserrat, sans-serif; padding: 32px; }
+  h1 { font-weight: 500; font-size: 20px; margin: 0 0 6px; }
+  p.sub { color: #888; font-size: 13px; margin: 0 0 30px; max-width: 760px; line-height: 1.5; }
+  .idea { display: flex; gap: 28px; align-items: flex-start; padding: 26px 0; border-top: 1px solid #222; flex-wrap: wrap; }
+  .text { width: 300px; }
+  .text h2 { font-size: 16px; font-weight: 800; margin: 0 0 6px; }
+  .text .where { font-size: 11px; letter-spacing: .18em; color: #8ab4ff; margin-bottom: 10px; }
+  .text p { font-size: 13px; color: #a6a6a6; line-height: 1.55; margin: 0; }
+  .pair { display: flex; gap: 18px; }
+  .lbl { font-size: 11px; letter-spacing: .2em; color: #888; margin-bottom: 6px; }
+  .num { display: inline-block; background: #fff; color: #000; font: 800 12px Montserrat; border-radius: 5px; padding: 2px 7px; margin-right: 8px; }
+  /* screens */
+  .inner, .cover { position: relative; overflow: hidden; border-radius: 16px; color: #fff; box-shadow: 0 0 0 1px #262626;
+    background: radial-gradient(90% 55% at 40% 45%, #c8552c 0%, #9d4426 25%, transparent 55%),
+                radial-gradient(100% 70% at 50% 40%, #efe4cc 0%, #d9cbb0 50%, #8a7f6c 100%); }
+  .inner { width: 240px; height: 266px; } .cover { width: 112px; height: 262px; }
+  .screen * { text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+  .clk { position: absolute; left: 10px; top: 16px; font: 800 17px/1 Montserrat; } .clk span { font-weight: 400; }
+  .cover .clk { font-size: 14px; left: 8px; }
+  .greet { position: absolute; left: 10px; top: 37px; font: 400 8px/1.2 Montserrat; } .greet b { font-weight: 800; display: block; }
+  .cover .greet { left: 8px; top: 33px; font-size: 7px; }
+  .dock { position: absolute; right: 5px; border-radius: 14px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; }
+  .dot { width: 13px; height: 13px; border-radius: 50%; }
+  .c1{background:#1a73e8}.c2{background:#fff;box-shadow:inset 0 0 0 4px #1a73e8}.c3{background:#eee}.c4{background:#222}.c5{background:#fff;box-shadow:inset 0 0 0 4px #34a853}
+  .c6{background:#556}.c7{background:#f00}.c8{background:linear-gradient(45deg,#f9a,#c3f)}.c9{background:#25d366}.c10{background:#fff}.c11{background:#000}.c12{background:#e0663e}
+  .glyph { width: 11px; height: 11px; border: 1.4px solid #fff; border-radius: 3px; box-sizing: border-box; }
+  .glyph.r { border-radius: 50%; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 8px; padding: 9px 7px; }
+  .roll { position: relative; display: inline-block; height: 17px; overflow: hidden; vertical-align: top; }
+  .roll i { display: block; font-style: normal; animation: roll 3s infinite; }
+  @keyframes roll { 0%,40% { transform: translateY(0); opacity: 1 } 55% { transform: translateY(-17px); opacity: 0 } 56% { transform: translateY(17px); opacity: 0 } 70%,100% { transform: translateY(0); opacity: 1 } }
+  .drawer { position: absolute; inset: 10px 10px 26px 10px; border-radius: 12px; background: rgba(30,30,34,.82); border: 1px solid rgba(255,255,255,.12); padding: 8px; box-sizing: border-box; }
+  .cat { font: 500 5.5px Montserrat; letter-spacing: .2em; opacity: .7; margin: 5px 0 4px; }
+  .apps { display: flex; gap: 8px; } .apps b { width: 12px; height: 12px; border: 1.3px solid #fff; border-radius: 3px; display: block; box-sizing: border-box; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .search { position: absolute; left: 18px; bottom: 9px; font: 400 10px Montserrat; opacity: .8; }
+  .wcard { position: absolute; left: 12px; right: 12px; border-radius: 12px; background: rgba(20,20,24,.55); border: 1px solid rgba(255,255,255,.18); }
+</style></head><body>
+<h1>Polish for both screens: pick any</h1>
+<p class="sub">These are drawn on a wallpaper like your current one (light flowers). Each idea is independent, so pick any mix. "Inner" is the big screen (240 px wide here) and "cover" is the outside screen (112 px). <a href="inner-now.png" style="color:#8ab4ff">Your inner screen right now</a>.</p>
+
+<!-- 1 -->
+<div class="idea">
+  <div class="text">
+    <div class="where">BOTH SCREENS</div>
+    <h2><span class="num">1</span>Dock in white glyphs</h2>
+    <p>The dock currently shows full-colour icons (blue, green, Instagram's gradient), which pull attention from the black-and-white clock. Fluid already has white line glyphs (the "Halo icons" setting, currently off), and they match the type. The icons stay just as recognisable.</p>
+  </div>
+  <div class="pair">
+    <div><div class="lbl">NOW</div><div class="inner screen">
+      <div class="clk">ONE <span>39</span></div><div class="greet">Have a beautiful<b>Friday</b></div>
+      <div class="dock" style="top:20px;bottom:14px;width:24px"><i class="dot c1"></i><i class="dot c2"></i><i class="dot c3"></i><i class="dot c4"></i><i class="dot c5"></i><i class="dot c6"></i><i class="dot c7"></i><i class="dot c8"></i><i class="dot c9"></i><i class="dot c10"></i><i class="dot c11"></i><i class="dot c12"></i></div>
+    </div></div>
+    <div><div class="lbl">AFTER</div><div class="inner screen">
+      <div class="clk">ONE <span>39</span></div><div class="greet">Have a beautiful<b>Friday</b></div>
+      <div class="dock" style="top:20px;bottom:14px;width:24px"><i class="glyph r"></i><i class="glyph"></i><i class="glyph"></i><i class="glyph r"></i><i class="glyph"></i><i class="glyph r"></i><i class="glyph"></i><i class="glyph r"></i><i class="glyph"></i><i class="glyph r"></i><i class="glyph"></i><i class="glyph r"></i></div>
+    </div></div>
+  </div>
+</div>
+
+<!-- 2 -->
+<div class="idea">
+  <div class="text">
+    <div class="where">INNER SCREEN</div>
+    <h2><span class="num">2</span>Two-column dock</h2>
+    <p>Your 12 dock apps run the full height of the inner screen, edge to edge. On the wide screen they could sit in two columns of six, which makes a shorter, centred pill that's easier to reach with a thumb. The magnify-under-finger effect stays. The cover screen keeps one column.</p>
+  </div>
+  <div class="pair">
+    <div><div class="lbl">NOW</div><div class="inner screen">
+      <div class="clk">ONE <span>39</span></div><div class="greet">Have a beautiful<b>Friday</b></div>
+      <div class="dock" style="top:20px;bottom:14px;width:24px"><i class="glyph r"></i><i class="glyph"></i><i class="glyph"></i><i class="glyph r"></i><i class="glyph"></i><i class="glyph r"></i><i class="glyph"></i><i class="glyph r"></i><i class="glyph"></i><i class="glyph r"></i><i class="glyph"></i><i class="glyph r"></i></div>
+    </div></div>
+    <div><div class="lbl">AFTER</div><div class="inner screen">
+      <div class="clk">ONE <span>39</span></div><div class="greet">Have a beautiful<b>Friday</b></div>
+      <div class="dock grid2" style="top:62px;width:auto"><i class="glyph r"></i><i class="glyph"></i><i class="glyph"></i><i class="glyph r"></i><i class="glyph"></i><i class="glyph r"></i><i class="glyph"></i><i class="glyph r"></i><i class="glyph"></i><i class="glyph r"></i><i class="glyph"></i><i class="glyph r"></i></div>
+    </div></div>
+  </div>
+</div>
+
+<!-- 3 -->
+<div class="idea">
+  <div class="text">
+    <div class="where">BOTH SCREENS</div>
+    <h2><span class="num">3</span>Minutes that roll</h2>
+    <p>When the minute changes, the old number slides up and fades out as the new one rises in, about a third of a second. The hour word does the same on the hour. Nothing else moves, so the home stays calm but feels alive. The preview on the right loops it.</p>
+  </div>
+  <div class="pair">
+    <div><div class="lbl">NOW</div><div class="cover screen"><div class="clk">ONE <span>39</span></div><div class="greet">Have a beautiful<b>Friday</b></div></div></div>
+    <div><div class="lbl">AFTER</div><div class="cover screen"><div class="clk">ONE <span class="roll"><i>40</i></span></div><div class="greet">Have a beautiful<b>Friday</b></div></div></div>
+  </div>
+</div>
+
+<!-- 4 -->
+<div class="idea">
+  <div class="text">
+    <div class="where">INNER SCREEN</div>
+    <h2><span class="num">4</span>App drawer that fills the width</h2>
+    <p>On the inner screen each category takes its own rows, so "Travel" uses a whole row for one app and the right half stays empty. Categories would flow into two columns instead, which roughly halves the scrolling. The "your apps on top" row also stops repeating apps that are already in the grid.</p>
+  </div>
+  <div class="pair">
+    <div><div class="lbl">NOW</div><div class="inner screen"><div class="drawer">
+      <div class="cat">CHAT</div><div class="apps"><b></b><b></b><b></b><b></b></div>
+      <div class="cat">TRAVEL</div><div class="apps"><b></b></div>
+      <div class="cat">ENTERTAINMENT</div><div class="apps"><b></b><b></b></div>
+      <div class="cat">PHOTOS</div><div class="apps"><b></b><b></b></div>
+      <div class="cat">WORK</div><div class="apps"><b></b><b></b><b></b><b></b><b></b></div>
+    </div><div class="search">Search</div></div></div>
+    <div><div class="lbl">AFTER</div><div class="inner screen"><div class="drawer"><div class="cols">
+      <div><div class="cat">CHAT</div><div class="apps"><b></b><b></b><b></b><b></b></div>
+           <div class="cat">ENTERTAINMENT</div><div class="apps"><b></b><b></b></div>
+           <div class="cat">WORK</div><div class="apps"><b></b><b></b><b></b><b></b></div><div class="apps" style="margin-top:6px"><b></b></div></div>
+      <div><div class="cat">TRAVEL</div><div class="apps"><b></b></div>
+           <div class="cat">PHOTOS</div><div class="apps"><b></b><b></b></div></div>
+    </div></div><div class="search">Search</div></div></div>
+  </div>
+</div>
+
+<!-- 5 -->
+<div class="idea">
+  <div class="text">
+    <div class="where">BOTH SCREENS</div>
+    <h2><span class="num">5</span>Widgets page in Fluid's style</h2>
+    <p>The widgets page title is a big plain "Widgets" heading. It would become the spaced-caps label used everywhere else ("WIDGETS"), with the same hairline as under the clock. Widget cards get a little more space between them, and the "+ Add widget" button becomes a quiet glass pill. The widgets themselves don't change.</p>
+  </div>
+  <div class="pair">
+    <div><div class="lbl">NOW</div><div class="cover screen">
+      <div style="position:absolute;left:10px;top:14px;font:600 15px Roboto,Arial">Widgets</div>
+      <div class="wcard" style="top:40px;height:80px"></div><div class="wcard" style="top:124px;height:60px"></div>
+      <div style="position:absolute;left:12px;top:192px;font:500 8px Roboto,Arial">+  Add widget</div>
+    </div></div>
+    <div><div class="lbl">AFTER</div><div class="cover screen">
+      <div style="position:absolute;left:12px;top:16px;font:500 6px Montserrat;letter-spacing:.25em">WIDGETS</div>
+      <div style="position:absolute;left:12px;top:27px;width:40px;height:1px;background:rgba(255,255,255,.8)"></div>
+      <div class="wcard" style="top:38px;height:80px"></div><div class="wcard" style="top:128px;height:60px"></div>
+      <div style="position:absolute;left:50%;transform:translateX(-50%);top:198px;font:500 6px Montserrat;letter-spacing:.2em;padding:5px 9px;border-radius:20px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)">+ ADD WIDGET</div>
+    </div></div>
+  </div>
+</div>
+</body></html>

@@ -16,7 +16,9 @@ import android.view.View
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -68,6 +70,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -91,6 +94,8 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -100,7 +105,6 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -159,7 +163,7 @@ data class Palette(
     val frost: Color = sheet,
 ) {
     fun style(size: TextUnit, weight: FontWeight = FontWeight.Normal, color: Color = text) =
-        TextStyle(color = color, fontSize = size, fontWeight = weight, shadow = shadow)
+        TextStyle(color = color, fontSize = size, fontWeight = weight, shadow = shadow, fontFamily = Montserrat)
 }
 
 private val Black = Palette(Color.Black, Color(0xFFF2F2F2), Color(0xFF8C8C8C), Color(0xFF8AB4FF), Color.Black, false, false)
@@ -182,6 +186,7 @@ private fun glassFor(p: Palette) = Glass(p.text.copy(alpha = 0.10f), p.text.copy
 
 @Composable
 private fun rememberPalette(): Palette {
+    if (Store.iphone.value) return OnDarkWall // iPhone style always sits on the wallpaper, white text
     val theme = Store.theme.value
     val darkText = wallpaperWantsDarkText(theme == "wallpaper" && Store.wallText.value == "auto")
     return when (theme) {
@@ -292,7 +297,10 @@ fun Home(ui: HomeState, widgets: Widgets) {
                 LaunchedEffect(maxWidth) { // folded or unfolded: back to the home page
                     ui.page.snap(0f)
                     ui.editing = null
+                    ui.iosPage.snap(ui.iosPage.target) // a fold mid-swipe lands on a whole page
+                    if (ui.iosDrag != null) ui.iosDropped(false) // and a fold mid-drag puts the icon back (and clamps the page)
                 }
+                if (Store.iphone.value) LaunchedEffect(Apps.all, Store.hidden.value, Store.iosRemoved.value, Store.iosWidgets.value, Apps.loaded) { IPhoneBoard.sync() }
                 val onWidgetsPage by remember { derivedStateOf { ui.page.value > 0.5f } }
                 BackHandler(onWidgetsPage) { ui.page.animateTo(0f) }
 
@@ -307,15 +315,22 @@ fun Home(ui: HomeState, widgets: Widgets) {
                         alpha = homeAlpha(ui)
                         translationX = -widthPx * (1f - ui.page.value)
                     })
-                    HomePane(ui, Modifier.fillMaxSize().graphicsLayer {
+                    val homeLayer = Modifier.fillMaxSize().graphicsLayer {
                         val d = ui.drawer.value
                         alpha = homeAlpha(ui)
-                        val s = (1f - 0.04f * d) * (0.94f + 0.06f * ui.enter.value)
+                        val s = (1f - 0.04f * d) * (0.97f + 0.03f * stage(ui.enter.value, 0f, 1f))
                         scaleX = s
                         scaleY = s
                         translationY = -d * travel * 0.12f
                         translationX = widthPx * ui.page.value
-                    })
+                    }
+                    if (Store.iphone.value) {
+                        IPhoneHome(ui, widgets, homeLayer.graphicsLayer {
+                            val s = ui.spot.value // Spotlight frosts the home behind it
+                            renderEffect = if (s > 0.01f) androidx.compose.ui.graphics.BlurEffect(60f * s, 60f * s) else null
+                        })
+                        Spotlight(ui)
+                    } else HomePane(ui, homeLayer)
                 }
                 FrostedGlass(ui, palette)
                 Drawer(ui, travel)
@@ -329,11 +344,11 @@ fun Home(ui: HomeState, widgets: Widgets) {
 }
 
 /** The home fades out as the drawer opens, and fades in when coming back from an app. */
-private fun homeAlpha(ui: HomeState) = (1f - ui.drawer.value * 1.25f).coerceIn(0f, 1f) * (0.5f + 0.5f * ui.enter.value)
+private fun homeAlpha(ui: HomeState) = (1f - ui.drawer.value * 1.25f).coerceIn(0f, 1f) // coming home fades each part in itself
 
 // ---------- Gestures ----------
 
-private enum class Mode { Drawer, Shade, Page, Pull }
+private enum class Mode { Drawer, Shade, Page, Pull, IosPage }
 
 private const val PULL_ARM_DP = 110 // first stop: the swipe-left app
 private const val PULL_FAR_DP = 230 // keep pulling: the pull-farther app
@@ -365,12 +380,15 @@ private fun Modifier.homeGestures(ui: HomeState, widthPx: Float, travel: Float, 
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             if (ui.drawerOpen || ui.picker || ui.editing != null || ui.menu != null || ui.rename != null) return@awaitEachGesture
+            val iphone = Store.iphone.value
+            if (iphone && (ui.jiggling || ui.iosMenu != null || ui.spotlight)) return@awaitEachGesture
             val onHome = ui.page.value < 0.5f
             val onDock = ui.dock?.contains(down.position) == true
             val tracker = VelocityTracker().apply { addPosition(down.uptimeMillis, down.position) }
             var total = Offset.Zero
             var mode: Mode? = null
             var shaded = false
+            var quick = false // iPhone style: this swipe down opens Quick Settings, not notifications
             var stage = 0
 
             fun move(delta: Offset) {
@@ -387,8 +405,15 @@ private fun Modifier.homeGestures(ui: HomeState, widthPx: Float, travel: Float, 
                         total += delta
                         if (!shaded && total.y > shadeAt) {
                             shaded = true
-                            LockService.openShade(view.context)
+                            if (quick) LockService.openQuickSettings(view.context) else LockService.openShade(view.context)
                         }
+                    }
+                    Mode.IosPage -> {
+                        val last = (ui.iosPages - 1).toFloat()
+                        val raw = ui.iosPage.value - delta.x / widthPx
+                        // Rubber band past the first/last page: a third of the finger's travel, at most 0.15 page.
+                        val next = if (raw < 0f || raw > last) ui.iosPage.value - delta.x / widthPx / 3f else raw
+                        ui.iosPage.snap(next.coerceIn(-0.15f, last + 0.15f))
                     }
                     null -> Unit
                 }
@@ -406,7 +431,16 @@ private fun Modifier.homeGestures(ui: HomeState, widthPx: Float, travel: Float, 
                     val dist = total.getDistance()
                     if (dist < slop) continue
                     val horizontal = abs(total.x) > abs(total.y)
-                    mode = when {
+                    val onLib = iphone && ui.iosLib >= 0 && ui.iosPage.value > ui.iosLib - 0.5f
+                    if (onLib && !horizontal) return@awaitEachGesture // the App Library scrolls
+                    if (iphone && !horizontal && onHome && total.y < 0) return@awaitEachGesture // swipe up does nothing, as on iPhone
+                    mode = if (iphone) when {
+                        !horizontal && onHome -> { quick = down.position.x > widthPx / 2; Mode.Shade } // swipe down: left half notifications, right half Quick Settings
+                        horizontal && onHome && total.x > 0 && ui.iosPage.value < 0.01f -> Mode.Page // page 1 → widgets
+                        horizontal && onHome -> Mode.IosPage
+                        horizontal && !onHome && total.x < 0 -> Mode.Page
+                        else -> return@awaitEachGesture
+                    } else when {
                         !horizontal && onDock -> return@awaitEachGesture // the dock magnifies along the finger
                         !horizontal && onHome && total.y < 0 -> Mode.Drawer
                         !horizontal && onHome && Store.swipeDownShade.value -> Mode.Shade
@@ -439,6 +473,10 @@ private fun Modifier.homeGestures(ui: HomeState, widthPx: Float, travel: Float, 
                     pullTarget(stage)?.let { Apps.launch(view, it, null) }
                     ui.pull.animateTo(0f, spec = spring(0.75f, 500f))
                 }
+                Mode.IosPage -> {
+                    val pv = -v.x / widthPx
+                    ui.iosPage.animateTo(Springboard.settle(ui.iosPage.value, pv, ui.iosPages).toFloat(), pv, spring(0.82f, 380f))
+                }
                 Mode.Shade, null -> Unit
             }
         }
@@ -448,6 +486,12 @@ private fun Modifier.homeGestures(ui: HomeState, widthPx: Float, travel: Float, 
 
 @Composable
 private fun HomePane(ui: HomeState, modifier: Modifier) {
+    val enter = remember(ui) { { ui.enter.value } }
+    CompositionLocalProvider(LocalEnter provides enter) { HomePaneContent(ui, modifier, enter) }
+}
+
+@Composable
+private fun HomePaneContent(ui: HomeState, modifier: Modifier, enter: () -> Float) {
     val ctx = LocalContext.current
     val p = LocalPalette.current
     val haptic = LocalHapticFeedback.current
@@ -473,6 +517,7 @@ private fun HomePane(ui: HomeState, modifier: Modifier) {
             }
     ) {
         val align = alignment()
+        TiltSensor(ui)
         // The dock sits BEHIND the clock column: its gesture LazyColumn fills the screen, and a full-screen
         // pointerInput in front would block hit-testing for every clickable underneath (clock, now playing).
         // It only accepts downs inside its own strip, so being behind loses it nothing.
@@ -480,18 +525,23 @@ private fun HomePane(ui: HomeState, modifier: Modifier) {
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(top = 20.dp, bottom = 36.dp)
             .graphicsLayer {
-                translationX = rubberBand(ui)
+                translationX = rubberBand(ui) - ui.tiltX * TILT_DOCK_DP.dp.toPx() // tilt depth: the dock sits nearer the wallpaper
+                translationY = ui.tiltY * TILT_DOCK_DP.dp.toPx()
                 alpha = 1f - (-ui.pull.value / (PULL_ARM_DP * density)).coerceIn(0f, 1f) // the pull hint takes its place
             })
         Column(
             Modifier.fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .padding(start = 28.dp, end = 28.dp, top = 20.dp, bottom = 36.dp)
-                .graphicsLayer { translationX = rubberBand(ui) },
+                .graphicsLayer {
+                    translationX = rubberBand(ui) - ui.tiltX * TILT_CLOCK_DP.dp.toPx() // floats furthest above the wallpaper
+                    translationY = ui.tiltY * TILT_CLOCK_DP.dp.toPx()
+                },
             horizontalAlignment = align,
         ) {
             Clock(align)
-            NowPlaying(align)
+            Box(Modifier.rise(enter, 0.3f)) { NowPlaying(align) }
+            if (LocalConfiguration.current.screenWidthDp >= 600) Box(Modifier.rise(enter, 0.36f)) { NextEvents(align) } // look A: the inner screen's column
             if (Store.favorites.value.isEmpty()) {
                 Spacer(Modifier.weight(1f))
                 Text("Swipe up for apps.\nLong-press one to put it here.", style = p.style(17.sp, color = p.dim))
@@ -558,7 +608,7 @@ fun openPicker(ui: HomeState) {
     ui.picker = true
 }
 
-private fun lockOrExplain(ctx: Context) {
+internal fun lockOrExplain(ctx: Context) {
     if (LockService.lock()) return
     Apps.toast("Turn on Fluid in Accessibility to lock with a double-tap")
     ctx.startActivity(Intent(ctx, SettingsActivity::class.java))
@@ -603,7 +653,7 @@ private fun glance(ctx: Context, now: Long): Triple<String?, String, Boolean> {
 }
 
 /** The Clock app itself, not just its alarm tab: whichever app handles alarms, opened from its front door. */
-private fun openClock(view: View) {
+internal fun openClock(view: View) {
     val pm = view.context.packageManager
     val clock = pm.resolveActivity(Intent(AlarmClock.ACTION_SHOW_ALARMS), 0)?.activityInfo?.packageName
     start(view, clock?.let(pm::getLaunchIntentForPackage) ?: Intent(AlarmClock.ACTION_SHOW_ALARMS))
@@ -623,6 +673,17 @@ internal fun clockParts(now: Calendar) = listOf(
     "%02d".format(now.get(Calendar.MINUTE)),
     if (now.get(Calendar.AM_PM) == Calendar.AM) "AM" else "PM",
 )
+
+/** A clock part that rolls when it changes: the old one slides up and fades out as the new one rises in. */
+@Composable
+private fun <T> Roll(value: T, content: @Composable (T) -> Unit) = AnimatedContent(
+    value,
+    transitionSpec = {
+        (slideInVertically(tween(360)) { it / 2 } + fadeIn(tween(360))) togetherWith
+            (slideOutVertically(tween(360)) { -it / 2 } + fadeOut(tween(240)))
+    },
+    label = "roll",
+) { content(it) }
 
 /**
  * Desaturate Pro's "TWELVE 56 PM / Have a beautiful Monday", matching the lock screen: the hour as a heavy word, then
@@ -652,33 +713,46 @@ private fun Clock(align: Alignment.Horizontal) {
         start(view, Intent(Intent.ACTION_VIEW, day)) ||
             start(view, Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR))
     }
+    val enter = LocalEnter.current
     Column(horizontalAlignment = align) {
         if (Store.showClock.value) {
             val (hour, minutes, half) = remember(now) { clockParts(Calendar.getInstance().apply { timeInMillis = now }) }
-            val time = buildAnnotatedString {
-                withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)) { append(hour) }
+            // " 39 PM": a small PM up by the top of the digits. The shift is a fraction of the time's own height,
+            // not the PM's: 0.48 lifts it like the lock screen's. A PM-sized space: a full-size one left a wide gap.
+            val rest = buildAnnotatedString {
                 append(" $minutes")
-                // A small PM up by the top of the digits, sized with the time so it follows the auto-fit.
-                // The shift is a fraction of the time's own height, not the PM's: 0.48 lifts it like the lock screen's.
                 withStyle(SpanStyle(fontWeight = FontWeight.Medium, fontSize = 0.24.em, letterSpacing = 0.2.em, baselineShift = BaselineShift(0.48f))) {
-                    append(" $half") // a PM-sized space: a full-size one left a wide gap
+                    append(" $half")
                 }
             }
-            // ELEVEN 59 is the widest; it shrinks to fit rather than wrap.
-            BasicText(time, style = font(46.sp * scale, FontWeight.Normal), maxLines = 1,
-                autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 46.sp * scale),
-                modifier = Modifier.clickable(null, null) { openClock(view) })
+            // ELEVEN 59 is the widest; it shrinks to fit rather than wrap (measured whole, then split in two
+            // so the minutes can roll on their own).
+            val measurer = rememberTextMeasurer()
+            BoxWithConstraints(Modifier.rise(enter, 0f).clickable(null, null) { openClock(view) }) {
+                val max = 46.sp * scale
+                val whole = buildAnnotatedString {
+                    withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)) { append(hour) }
+                    append(rest)
+                }
+                val width = measurer.measure(whole, font(max, FontWeight.Normal), maxLines = 1, softWrap = false).size.width
+                val fit = constraints.maxWidth.toFloat() / width
+                val size = if (fit >= 1f) max else maxOf(20.sp.value, max.value * fit * 0.98f).sp
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Roll(hour) { BasicText(it, style = font(size, FontWeight.ExtraBold), maxLines = 1, softWrap = false) }
+                    Roll(rest) { BasicText(it, style = font(size, FontWeight.Normal), maxLines = 1, softWrap = false) }
+                }
+            }
         }
-        if (Store.showDate.value) Column(Modifier.clickable(null, null) { openDay() }, horizontalAlignment = align) {
+        if (Store.showDate.value) Column(Modifier.rise(enter, 0.08f).clickable(null, null) { openDay() }, horizontalAlignment = align) {
             Text("Have a beautiful", style = font(20.sp * scale, FontWeight.Normal))
             Text(DateFormat.format("EEEE", now).toString(), style = font(20.sp * scale, FontWeight.ExtraBold))
         }
-        Box(Modifier.padding(top = 12.dp).width(180.dp * scale).height(1.dp).background(p.text.copy(alpha = 0.8f)))
+        Box(Modifier.padding(top = 12.dp).drawIn(enter, 0.16f, align).width(180.dp * scale).height(1.dp).background(p.text.copy(alpha = 0.8f)))
         // 12dp of padding gives 48dp touch targets; nudged so the first glyph lines up with the edge it's aligned to.
         val nudge = when (align) { Alignment.Start -> (-12).dp; Alignment.End -> 12.dp; else -> 0.dp }
         val (alarm, battery, charging) = remember(now) { glance(ctx, now) } // refreshed with the minute tick
         val info = font(11.sp * scale, FontWeight.Medium, p.dim, 0.2.em)
-        Row(Modifier.offset(x = nudge), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.offset(x = nudge).rise(enter, 0.22f), verticalAlignment = Alignment.CenterVertically) {
             if (Store.showDate.value) Text(DateFormat.format("d MMMM", now).toString().uppercase(), style = info,
                 modifier = Modifier.clip(RoundedCornerShape(50)).clickable { openDay() }.padding(12.dp))
             if (Store.showClock.value) Row(
@@ -703,18 +777,21 @@ private fun Clock(align: Alignment.Horizontal) {
 
 // ---------- Dock ----------
 
+private const val TILT_CLOCK_DP = 7 // tilt depth: how far the clock column drifts at full tilt
+private const val TILT_DOCK_DP = 3
 private const val MAGNIFY = 1.8f // the icon right under the finger, like the Mac dock's magnification
+private const val DOCK_GRID_MAGNIFY = 1.4f // two columns: grows 10dp a side at most, inside the 14dp gap
 private const val DOCK_ICON_DP = 52 // resting icon size; shrinks to fit many apps
 private const val DOCK_PAD_DP = 9 // glass around the icons
 private const val DOCK_EDGE_DP = 8 // glass to screen edge
 private const val DOCK_LIGHT_DP = 5 // extra glass on the edge side, room for the notification light
 
 /** Mac-dock magnification for [n] icons of [base] px in slots of [slot] px. y is the finger, px down from the first slot's top. */
-class DockMath(val n: Int, val slot: Float, val base: Float) {
-    /** Icon [i]'s scale: [MAGNIFY] under the finger, falling off over about two neighbours each side. */
+class DockMath(val n: Int, val slot: Float, val base: Float, val magnify: Float = MAGNIFY) {
+    /** Icon [i]'s scale: [magnify] under the finger, falling off over about two neighbours each side. */
     fun scale(i: Int, y: Float, amount: Float): Float {
         val d = (y - slot * (i + 0.5f)) / slot
-        return 1f + (MAGNIFY - 1f) * amount * exp(-d * d / 2f)
+        return 1f + (magnify - 1f) * amount * exp(-d * d / 2f)
     }
 
     /** Extra length icons [0, upTo) take up while magnified. */
@@ -776,16 +853,28 @@ private fun Dock(ui: HomeState, modifier: Modifier) {
     val coords = remember { HashMap<String, LayoutCoordinates>() }
     DisposableEffect(Unit) { onDispose { ui.dock = null } }
 
+    // The inner screen fits a dozen apps in two columns: a shorter pill, nearer the thumb. Rows are what magnify
+    // and shift (DockMath counts rows); only the touched column's icon grows, and less, so it never covers its neighbour.
+    val cols = if (LocalConfiguration.current.screenWidthDp >= 600 && favs.size > 6) 2 else 1
+    var touchCol by remember { mutableIntStateOf(0) }
+    var dragX by remember { mutableFloatStateOf(0f) }
+
     BoxWithConstraints(modifier) {
         val n = favs.size
+        val rows = (n + cols - 1) / cols
         // Shrink to fit instead of scrolling (a scrolling home would fight swipe-up), leaving room to magnify at the ends.
-        val base = minOf(DOCK_ICON_DP.dp, maxHeight / (n * 1.22f + 1.6f))
+        val base = minOf(DOCK_ICON_DP.dp, maxHeight / (rows * 1.22f + 1.6f))
         val slot = base * 1.22f
+        val gap = 14.dp
+        val iconsW = base * cols + gap * (cols - 1)
         val pad = DOCK_PAD_DP.dp
         val edge = DOCK_EDGE_DP.dp
         val light = DOCK_LIGHT_DP.dp
         val density = LocalDensity.current
-        val math = remember(n, slot, base, density) { with(density) { DockMath(n, slot.toPx(), base.toPx()) } }
+        val math = remember(rows, slot, base, cols, density) {
+            with(density) { DockMath(rows, slot.toPx(), base.toPx(), if (cols > 1) DOCK_GRID_MAGNIFY else MAGNIFY) }
+        }
+        val colW = with(density) { (base + gap).toPx() }
         val iconPx = with(density) { (DOCK_ICON_DP.dp.toPx() * MAGNIFY).roundToInt() }
         val glass = LocalGlass.current.fill
         val rim = LocalGlass.current.rim
@@ -793,11 +882,11 @@ private fun Dock(ui: HomeState, modifier: Modifier) {
         Box(
             Modifier.align(Alignment.CenterEnd)
                 .padding(end = edge)
-                .size(base + pad * 2 + light, slot * n + pad * 2)
+                .size(iconsW + pad * 2 + light, slot * rows + pad * 2)
                 .onGloballyPositioned { ui.dock = it.boundsInRoot() }
                 .drawBehind {
-                    val grow = math.grown(n, touchY, magnify.value)
-                    val r = CornerRadius(size.width * 0.36f)
+                    val grow = math.grown(rows, touchY, magnify.value)
+                    val r = CornerRadius(minOf(size.width, base.toPx() + (pad * 2 + light).toPx()) * 0.36f)
                     val at = Offset(0f, -grow / 2)
                     val box = Size(size.width, size.height + grow)
                     drawRoundRect(glass, at, box, r)
@@ -805,19 +894,22 @@ private fun Dock(ui: HomeState, modifier: Modifier) {
                 }
         )
         LazyColumn(
-            Modifier.fillMaxSize().pointerInput(math) {
+            Modifier.fillMaxSize().pointerInput(math, n) {
                 val slop = viewConfiguration.touchSlop
                 val longPress = viewConfiguration.longPressTimeoutMillis
                 val padPx = pad.toPx()
                 awaitEachGesture {
                     val down = awaitFirstDown()
-                    val top = (size.height - n * math.slot) / 2
-                    val left = size.width - edge.toPx() - math.base - padPx * 2 - light.toPx()
-                    if (down.position.x < left || abs(down.position.y - size.height / 2f) > n * math.slot / 2 + padPx) return@awaitEachGesture
+                    val top = (size.height - rows * math.slot) / 2
+                    val right = size.width - edge.toPx() - padPx - light.toPx() // the icons' right edge
+                    val left = right - iconsW.toPx() - padPx
+                    if (down.position.x < left || abs(down.position.y - size.height / 2f) > rows * math.slot / 2 + padPx) return@awaitEachGesture
                     down.consume() // keeps the pane's own long-press / double-tap out of it
                     fun track(at: Offset) {
                         touchY = at.y - top
-                        val now = if (at.x < left - math.slot) null else math.hit(touchY, magnify.value) // slid well off the dock: none
+                        if (cols > 1) touchCol = if (at.x < right - math.base - gap.toPx() / 2) 0 else 1
+                        val row = if (at.x < left - math.slot) null else math.hit(touchY, magnify.value) // slid well off the dock: none
+                        val now = row?.let { it * cols + touchCol }?.takeIf { it < n }
                         if (now != null && hovered != null && now != hovered) haptic.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
                         hovered = now
                     }
@@ -831,70 +923,93 @@ private fun Dock(ui: HomeState, modifier: Modifier) {
                     if (fav == null) return@awaitEachGesture
                     if (end == Touch.Up) Apps.launch(view, fav.key, coords[fav.key].toRect())
                     if (first != null) return@awaitEachGesture
-                    // Held still: drag it along the dock, or let go for its menu.
+                    // Held still: drag it around the dock, or let go for its menu.
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     draggingKey = fav.key
                     dragY = 0f
+                    dragX = 0f
                     var moved = 0f
                     drag(down.id) { c ->
-                        val dy = c.positionChange().y
+                        val d = c.positionChange()
                         c.consume()
-                        moved += abs(dy)
-                        dragY += dy
+                        moved += abs(d.x) + abs(d.y)
+                        dragY += d.y
+                        if (cols > 1) dragX += d.x
                         val list = Store.favorites.value
                         val from = list.indexOfFirst { it.key == fav.key }
-                        val to = (from + (dragY / math.slot).roundToInt()).coerceIn(0, list.lastIndex)
+                        val toRow = (from / cols + (dragY / math.slot).roundToInt()).coerceIn(0, (list.size - 1) / cols)
+                        val toCol = (from % cols + (dragX / colW).roundToInt()).coerceIn(0, cols - 1)
+                        val to = (toRow * cols + toCol).coerceIn(0, list.lastIndex)
                         if (from >= 0 && to != from) {
-                            // Reorder live; LazyColumn animates the neighbours, the dragged icon stays under the finger.
+                            // Reorder live; the dragged icon stays under the finger.
                             Store.favorites.value = list.toMutableList().apply { add(to, removeAt(from)) }
-                            dragY -= (to - from) * math.slot
+                            dragY -= (to / cols - from / cols) * math.slot
+                            dragX -= (to % cols - from % cols) * colW
                             haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
                         }
                     }
                     draggingKey = null
                     dragY = 0f
+                    dragX = 0f
                     if (moved <= slop) ui.menu = Menu.Favorite(fav)
                 }
             },
             userScrollEnabled = false,
             verticalArrangement = Arrangement.Center,
         ) {
-            itemsIndexed(favs, key = { _, f -> f.key }) { i, fav ->
-                val dragging = draggingKey == fav.key
+            // One column keys rows by app, so a reorder animates the neighbours; two columns key them by position.
+            itemsIndexed(favs.chunked(cols), key = { r, row -> if (cols == 1) row[0].key else "row$r" }) { r, row ->
                 Row(
                     Modifier.fillMaxWidth().height(slot)
-                        .animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = if (dragging) null else spring(0.85f, 700f))
-                        .graphicsLayer { translationY = math.shift(i, touchY, magnify.value) + if (dragging) dragY else 0f }
-                        .padding(end = edge + pad + light)
-                        .semantics {
-                            contentDescription = fav.label
-                            role = Role.Button
-                            onClick { Apps.launch(view, fav.key, coords[fav.key].toRect()); true }
-                            onLongClick { ui.menu = Menu.Favorite(fav); true }
-                        },
+                        .animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = if (row.any { it.key == draggingKey }) null else spring(0.85f, 700f))
+                        .graphicsLayer { translationY = math.shift(r, touchY, magnify.value) }
+                        .padding(end = edge + pad + light),
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (hovered == i) Text(
-                        fav.label, maxLines = 1, style = p.style(14.sp).copy(shadow = null),
+                    val hoveredFav = hovered?.takeIf { it / cols == r }?.let { favs.getOrNull(it) }
+                    if (hoveredFav != null) Text(
+                        hoveredFav.label, maxLines = 1, style = p.style(14.sp).copy(shadow = null),
                         modifier = Modifier
-                            .graphicsLayer { translationX = -math.base * (math.scale(i, touchY, magnify.value) - 1f) }
+                            .graphicsLayer { translationX = -math.base * (math.scale(r, touchY, magnify.value) - 1f) }
                             .background(p.sheet.copy(alpha = 0.85f), RoundedCornerShape(8.dp))
                             .padding(horizontal = 10.dp, vertical = 5.dp),
                     )
-                    Box(Modifier.padding(start = 14.dp).size(base)) {
-                        DockIcon(fav, iconPx, Modifier.fillMaxSize()
-                            .graphicsLayer {
-                                val s = math.scale(i, touchY, magnify.value)
-                                scaleX = if (dragging) maxOf(s, 1.15f) else s
-                                scaleY = scaleX
-                                transformOrigin = TransformOrigin(1f, 0.5f) // grows away from the screen edge
-                            }
-                            .onGloballyPositioned { coords[fav.key] = it })
-                        // Like the Mac dock's running light, on the screen-edge side: this app has notifications.
-                        if (Dots.has(Apps.find(fav.key))) Dot(Modifier.align(Alignment.CenterEnd).offset(x = (pad + light) / 2 + 3.5.dp))
-                        FavoriteMenu(ui, fav)
+                    row.forEachIndexed { c, fav ->
+                        val dragging = draggingKey == fav.key
+                        Box(
+                            Modifier.padding(start = if (c == 0) 14.dp else gap).size(base)
+                                .semantics {
+                                    contentDescription = fav.label
+                                    role = Role.Button
+                                    onClick { Apps.launch(view, fav.key, coords[fav.key].toRect()); true }
+                                    onLongClick { ui.menu = Menu.Favorite(fav); true }
+                                }
+                        ) {
+                            DockIcon(fav, iconPx, Modifier.fillMaxSize()
+                                .graphicsLayer {
+                                    // Coming home: icons slide in from the screen edge, top to bottom.
+                                    val t = stage(ui.enter.value, 0.1f + minOf(r * cols + c, 14) * 0.022f, 0.4f)
+                                    alpha = t
+                                    translationX = (1f - t) * 36.dp.toPx()
+                                    val s = if (cols == 1 || c == touchCol) math.scale(r, touchY, magnify.value) else 1f
+                                    scaleX = if (dragging) maxOf(s, 1.15f) else s
+                                    scaleY = scaleX
+                                    // One column grows away from the screen edge; in two, from the centre, clear of the neighbour.
+                                    transformOrigin = if (cols == 1) TransformOrigin(1f, 0.5f) else TransformOrigin.Center
+                                    if (dragging) {
+                                        translationX = dragX
+                                        translationY = dragY
+                                    }
+                                }
+                                .onGloballyPositioned { coords[fav.key] = it })
+                            // Like the Mac dock's running light, on the screen-edge side: this app has notifications.
+                            if (Dots.has(Apps.find(fav.key))) Dot(Modifier.align(Alignment.CenterEnd).offset(x = (if (c == cols - 1) pad + light else gap) / 2 + 3.5.dp))
+                            FavoriteMenu(ui, fav)
+                        }
                     }
+                    // A short last row keeps its apps in the left column, where the touch maths expects them.
+                    repeat(cols - row.size) { Spacer(Modifier.padding(start = gap).size(base)) }
                 }
             }
         }

@@ -117,6 +117,8 @@ Fluid is MIT licensed, see [LICENSE](LICENSE).
 
 - [Montserrat](https://github.com/JulietaUla/Montserrat) by Julieta Ulanovsky and contributors, SIL Open Font
   License 1.1 ([licenses/OFL.txt](licenses/OFL.txt)).
+- Coming Soon, the handwriting on the to-do list, Apache License 2.0
+  ([licenses/Apache-2.0.txt](licenses/Apache-2.0.txt)).
 - [Phosphor Icons](https://phosphoricons.com) 2.1.1 path data in `assets/glyphs.txt`, MIT.
 - Design ideas from [Olauncher](https://github.com/tanujnotes/Olauncher) (no code copied).
 - Galaxy, One UI and Samsung are trademarks of Samsung Electronics; app names in `Halo.kt` belong to their owners.

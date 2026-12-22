@@ -87,10 +87,10 @@ object Store {
         { s -> JSONArray(s).let { a -> List(a.length(), a::getString) } },
         { l -> JSONArray(l).toString() })
     val iosWidgets = Pref("ios_widgets", listOf(listOf("battery", "toggles", "raaga"), listOf("slack", "clock", "wyze"), listOf("screentime", "quote"),
-        listOf("terminal", "bigdate", "timeline"), listOf("year", "rings", "forecast"), listOf("sun", "habits", "timer", "brief"), listOf("india", "optimize", "family")),
+        listOf("terminal", "bigdate", "timeline"), listOf("year", "rings", "forecast"), listOf("sun", "habits", "timer", "brief"), listOf("india", "optimize", "family"), listOf("todo")),
         { s -> JSONArray(s).let { a -> List(a.length()) { i -> a.getJSONArray(i).let { p -> List(p.length(), p::getString) } } } },
         { l -> JSONArray(l.map { JSONArray(it) }).toString() })
-    val habits = Pref("habits", listOf("Gym", "Read", "Eat clean"), // the Habits widget's rows; long-press it to rename
+    val habits = Pref("habits", listOf("Gym", "Read", "Hair and Skin"), // the Habits widget's rows; long-press it to rename
         { s -> JSONArray(s).let { a -> List(a.length(), a::getString) } },
         { l -> JSONArray(l).toString() })
     val habitTicks = Pref("habit_ticks", emptySet<String>(), // "row@2026-12-20", this week only
@@ -106,6 +106,9 @@ object Store {
     val iosAddedIndia = bool("ios_added_india", false) // the India clock, added once on a page of its own
     val iosAddedBrief = bool("ios_added_brief", false) // the Daily Brief widget, added once next to the timer
     val iosAddedTimer = bool("ios_added_timer", false) // the Glow ring timer, added once next to Habits
+    val todos = Pref("todos", emptyList<Todo>(), ::parseTodos, ::todosJson) // the handwritten To-Do list (Todos.kt)
+    val iosAddedTodo = bool("ios_added_todo", false) // the To-Do list, added once on a page of its own
+    val habitHair = bool("habit_hair", false) // "Eat clean" became "Hair and Skin", once
     val iosAddedSun = bool("ios_added_sun", false) // Sun arc + Habits page added once to existing layouts
     val quote = Pref("ios_quote", 0, String::toInt, Int::toString) // Lumen line on the iPhone Quote widget
     val launches = Pref("launches", emptyMap(),

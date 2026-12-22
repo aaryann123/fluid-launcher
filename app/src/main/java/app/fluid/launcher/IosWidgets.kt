@@ -64,45 +64,6 @@ internal fun txt(size: Float, weight: FontWeight = FontWeight.Normal, color: Col
 
 internal fun appKey(label: String) = Apps.all.firstOrNull { it.label.equals(label, ignoreCase = true) }?.key
 
-// ---------- Raaga: now playing, on faint glass ----------
-
-@Composable
-internal fun MusicWidget(w: Dp, h: Dp) {
-    val view = LocalView.current
-    val t = Media.track
-    val u = (h / 150).value
-    val raaga = appKey("Raaga")
-    val shape = RoundedCornerShape(h * 0.22f)
-    Row(
-        Modifier.size(w, h).clip(shape).background(Color.White.copy(alpha = 0.07f)).border(0.5.dp, Color.White.copy(alpha = 0.2f), shape)
-            .clickable { if (t != null) Media.open(view) else raaga?.let { Apps.launch(view, it, null) } }
-            .padding((16 * u).dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(h - (32 * u).dp).clip(RoundedCornerShape((14 * u).dp)).background(Color.White.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
-            val art = t?.art
-            if (art != null) Image(art, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            else raaga?.let { IosIcon(it, h * 0.4f, h * 0.4f, Modifier) }
-        }
-        Column(Modifier.weight(1f).fillMaxHeight().padding(start = (16 * u).dp)) {
-            Text(t?.title ?: "Not playing", style = txt(17 * u, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(t?.artist?.ifBlank { null } ?: "Raaga", style = txt(14 * u, color = Color.White.copy(alpha = 0.7f)), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.weight(1f))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                Ctrl(R.drawable.ic_prev, 26 * u) { Media.prev() }
-                Ctrl(if (t?.playing == true) R.drawable.ic_pause else R.drawable.ic_play, 34 * u) {
-                    if (t != null) Media.playPause() else raaga?.let { Apps.launch(view, it, null) }
-                }
-                Ctrl(R.drawable.ic_next, 26 * u) { Media.next() }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Ctrl(icon: Int, size: Float, onClick: () -> Unit) =
-    Icon(painterResource(icon), null, tint = Color.White, modifier = Modifier.clip(CircleShape).clickable(onClick = onClick).padding(6.dp).size(size.dp))
-
 // ---------- Slack: latest unread messages ----------
 
 @Composable
@@ -168,7 +129,10 @@ internal fun ClockWidget(side: Dp) {
 /** [hours]: the next 13 hourly temperatures from now; [rain]: the highest chance of rain among them (%); [rise]/[set]: "7:24". */
 internal data class Weather(val city: String, val temp: Int, val code: Int, val hi: Int, val lo: Int, val at: Long,
     val hours: List<Float> = emptyList(), val rain: Int = 0, val rise: String = "", val set: String = "",
-    val riseMin: Int = -1, val setMin: Int = -1)
+    val riseMin: Int = -1, val setMin: Int = -1,
+    /** For the living sky: cloud cover %, wind km/h, daylight; and the same for each of the next 13 hours. */
+    val cloud: Int = 0, val wind: Float = 0f, val day: Boolean = true,
+    val hourCodes: List<Int> = emptyList(), val hourCloud: List<Int> = emptyList(), val hourWind: List<Float> = emptyList(), val hourDay: List<Boolean> = emptyList())
 
 private object WeatherCache { var last: Weather? = null }
 
@@ -178,7 +142,7 @@ internal fun weather(allowed: Boolean): State<Weather?> {
     val ctx = LocalContext.current
     return produceState(WeatherCache.last, allowed) {
         while (allowed) {
-            val fresh = WeatherCache.last?.takeIf { System.currentTimeMillis() - it.at < 30 * 60_000 && it.hours.isNotEmpty() && it.riseMin >= 0 }
+            val fresh = WeatherCache.last?.takeIf { System.currentTimeMillis() - it.at < 30 * 60_000 && it.hourCodes.isNotEmpty() && it.riseMin >= 0 }
             val got = fresh ?: withContext(Dispatchers.IO) { runCatching { fetch(ctx) }.getOrNull() }?.also { WeatherCache.last = it }
             value = got ?: value
             delay(if (got == null) 60_000L else 30 * 60_000L) // no location or network yet: try again in a minute
@@ -200,9 +164,9 @@ private suspend fun fetch(ctx: Context): Weather? {
     // ponytail: two decimals (~1 km) is all a forecast needs, so the exact position never leaves the phone.
     val lat = "%.2f".format(Locale.US, loc.latitude)
     val lon = "%.2f".format(Locale.US, loc.longitude)
-    val f = Locale.getDefault().country in setOf("US", "LR", "MM")
-    val url = "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,weather_code" +
-        "&hourly=temperature_2m,precipitation_probability&forecast_hours=13" +
+    val f = fahrenheit()
+    val url = "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,is_day" +
+        "&hourly=temperature_2m,precipitation_probability,weather_code,cloud_cover,wind_speed_10m,is_day&forecast_hours=13" +
         "&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&forecast_days=1&timezone=auto" + if (f) "&temperature_unit=fahrenheit" else ""
     val body = (URL(url).openConnection() as HttpURLConnection).run {
         connectTimeout = 8000; readTimeout = 8000
@@ -215,14 +179,24 @@ private suspend fun fetch(ctx: Context): Weather? {
     val city = runCatching { Geocoder(ctx).getFromLocation(loc.latitude, loc.longitude, 1)?.firstOrNull()?.locality }.getOrNull() ?: "Here"
     val hourly = j.getJSONObject("hourly")
     val temps = hourly.getJSONArray("temperature_2m").let { a -> List(a.length()) { a.getDouble(it).toFloat() } }
+    fun ints(key: String) = hourly.optJSONArray(key)?.let { a -> List(a.length()) { a.optInt(it) } } ?: emptyList()
     val rain = hourly.getJSONArray("precipitation_probability").let { a -> (0 until a.length()).maxOfOrNull { a.optInt(it) } ?: 0 }
     fun clock(key: String) = daily.getJSONArray(key).getString(0).substringAfter('T').let { t -> // "07:24" -> "7:24" (24h if the phone is)
         if (DateFormat.is24HourFormat(ctx)) t else "${(t.take(2).toInt() + 11) % 12 + 1}${t.drop(2)}" }
     return Weather(city, cur.getDouble("temperature_2m").toInt(), cur.getInt("weather_code"),
         daily.getJSONArray("temperature_2m_max").getDouble(0).toInt(), daily.getJSONArray("temperature_2m_min").getDouble(0).toInt(), System.currentTimeMillis(),
         temps, rain, clock("sunrise"), clock("sunset"),
-        minutesOf(daily.getJSONArray("sunrise").getString(0).substringAfter('T')), minutesOf(daily.getJSONArray("sunset").getString(0).substringAfter('T')))
+        minutesOf(daily.getJSONArray("sunrise").getString(0).substringAfter('T')), minutesOf(daily.getJSONArray("sunset").getString(0).substringAfter('T')),
+        cur.optInt("cloud_cover"), cur.optDouble("wind_speed_10m", 0.0).toFloat(), cur.optInt("is_day", 1) == 1,
+        ints("weather_code"), ints("cloud_cover"), ints("wind_speed_10m").map { it.toFloat() }, ints("is_day").map { it == 1 })
 }
+
+/** The phone's country reads temperatures in Fahrenheit (Open-Meteo is asked for that unit). */
+internal fun fahrenheit() = Locale.getDefault().country in setOf("US", "LR", "MM")
+
+/** The same temperature in the other unit: 52 (°F) -> "11°C". */
+internal fun otherUnit(t: Int, fahrenheit: Boolean): String =
+    if (fahrenheit) "${kotlin.math.round((t - 32) * 5 / 9.0).toInt()}°C" else "${kotlin.math.round(t * 9 / 5.0 + 32).toInt()}°F"
 
 /** WMO weather codes, as Open-Meteo reports them. */
 internal fun condition(code: Int) = when (code) {

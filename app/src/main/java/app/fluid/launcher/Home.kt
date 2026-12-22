@@ -382,6 +382,7 @@ private fun Modifier.homeGestures(ui: HomeState, widthPx: Float, travel: Float, 
             if (ui.drawerOpen || ui.picker || ui.editing != null || ui.menu != null || ui.rename != null) return@awaitEachGesture
             val iphone = Store.iphone.value
             if (iphone && (ui.jiggling || ui.iosMenu != null || ui.spotlight)) return@awaitEachGesture
+            if (iphone && down.position in WheelBounds) return@awaitEachGesture // turning the music wheel
             val onHome = ui.page.value < 0.5f
             val onDock = ui.dock?.contains(down.position) == true
             val tracker = VelocityTracker().apply { addPosition(down.uptimeMillis, down.position) }
@@ -473,6 +474,8 @@ private fun Modifier.homeGestures(ui: HomeState, widthPx: Float, travel: Float, 
                 }
                 Mode.IosPage -> {
                     val pv = -v.x / widthPx
+                    // Pulled past the first page (where the old widgets page was): open Search, like the pill.
+                    if (ui.iosPage.value < -0.05f || (ui.iosPage.value < 0f && v.x > fling)) ui.openSpotlight()
                     ui.iosPage.animateTo(Springboard.settle(ui.iosPage.value, pv, ui.iosPages).toFloat(), pv, spring(0.82f, 380f))
                 }
                 Mode.Shade, null -> Unit

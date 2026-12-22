@@ -62,6 +62,11 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.ceil
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -331,41 +336,87 @@ internal fun ForecastWidget(w: Dp, h: Dp) {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = it }
     val wx by weather(allowed)
     val u = (h / 150).value
-    Column(Modifier.card(w, h).clickable { if (!allowed) ask.launch(Manifest.permission.ACCESS_COARSE_LOCATION) else appKey("Weather")?.let { Apps.launch(view, it, null) } }
+    // Hold the hourly line and slide: the sky and the numbers play that hour's weather. -1 = now.
+    var at by remember { mutableIntStateOf(-1) }
+    val x = wx
+    val f = fahrenheit()
+    Box(Modifier.size(w, h).clip(RoundedCornerShape(h * 0.22f)).background(Color.Black.copy(alpha = 0.35f))) {
+        if (allowed && x != null) {
+            val i = at.coerceAtMost(x.hours.lastIndex)
+            val temp = if (i > 0) x.hours[i].roundToInt() else x.temp
+            val celsius = if (f) (temp - 32) * 5 / 9f else temp.toFloat()
+            val scene = if (i > 0 && i < x.hourCodes.size)
+                sceneOf(x.hourCodes[i], celsius, x.hourCloud.getOrElse(i) { 0 }, x.hourWind.getOrElse(i) { 0f }, x.hourDay.getOrElse(i) { true })
+            else sceneOf(x.code, celsius, x.cloud, x.wind, x.day)
+            val c = cal(x.at)
+            val m = (c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE) + 60 * i.coerceAtLeast(0)) % 1440
+            LivingSky(scene, golden(m, x.riseMin, x.setMin), Modifier.matchParentSize())
+        }
+        ForecastFace(x, allowed, at, f, u, ask, view, ctx) { at = it }
+    }
+}
+
+private val Lift = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.35f), Offset(0f, 1f), 6f)
+private fun sky(size: Float, weight: FontWeight = FontWeight.Normal, alpha: Float = 1f) = txt(size, weight, Color.White.copy(alpha = alpha)).copy(shadow = Lift)
+
+@Composable
+private fun ForecastFace(x: Weather?, allowed: Boolean, at: Int, f: Boolean, u: Float,
+                         ask: androidx.activity.compose.ManagedActivityResultLauncher<String, Boolean>, view: android.view.View, ctx: android.content.Context, scrub: (Int) -> Unit) {
+    Column(Modifier.fillMaxSize().clickable { if (!allowed) ask.launch(Manifest.permission.ACCESS_COARSE_LOCATION) else appKey("Weather")?.let { Apps.launch(view, it, null) } }
         .padding(horizontal = (16 * u).dp, vertical = (14 * u).dp)) {
-        val x = wx
         if (!allowed || x == null) {
             Text("Forecast", style = txt(15 * u, FontWeight.SemiBold))
             Spacer(Modifier.weight(1f))
             Text(if (!allowed) "Tap to show the forecast where you are" else "Loading…", style = txt(13 * u, color = Dim))
             return@Column
         }
+        val i = at.coerceAtMost(x.hours.lastIndex)
+        val hr = cal(x.at).get(Calendar.HOUR_OF_DAY)
+        val h24 = DateFormat.is24HourFormat(ctx)
+        val temp = if (i > 0) x.hours[i].roundToInt() else x.temp
+        val code = if (i > 0) x.hourCodes.getOrElse(i) { x.code } else x.code
+        fun c(t: Int) = otherUnit(t, f).dropLast(1) // "16°", the unit is shown once, under the big number
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("${x.temp}°", style = txt(38 * u, FontWeight.ExtraLight))
-            Column(Modifier.padding(start = (10 * u).dp).weight(1f)) {
-                Text(x.city, style = txt(13 * u, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("${condition(x.code)} · H ${x.hi}° L ${x.lo}°", style = txt(11 * u, color = Dim), maxLines = 1)
+            // The big reading, with the other unit tucked under it.
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("$temp°", style = sky(38 * u, FontWeight.ExtraLight).copy(lineHeight = (40 * u).sp))
+                Text(otherUnit(temp, f), style = sky(11 * u, FontWeight.Medium, 0.8f))
+            }
+            Column(Modifier.padding(start = (12 * u).dp).weight(1f)) {
+                Text(x.city, style = sky(13 * u, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(condition(code) + if (i > 0) " · ${hourLabel((hr + i) % 24, h24)}" else "", style = sky(11 * u, alpha = 0.85f), maxLines = 1)
+                Text(buildAnnotatedString {
+                    append("H ${x.hi}° "); withStyle(SpanStyle(color = Color.White.copy(alpha = 0.6f))) { append("(${c(x.hi)})") }
+                    append("  L ${x.lo}° "); withStyle(SpanStyle(color = Color.White.copy(alpha = 0.6f))) { append("(${c(x.lo)})") }
+                }, style = sky(11 * u, alpha = 0.85f), maxLines = 1)
             }
             Column(horizontalAlignment = Alignment.End) {
-                listOf("Sunrise ${x.rise}", "Sunset ${x.set}", "Rain ${x.rain}%").forEach { Text(it, style = txt(10.5f * u, color = Dim), maxLines = 1) }
+                listOf("Sunrise ${x.rise}", "Sunset ${x.set}", "Rain ${x.rain}%").forEach { Text(it, style = sky(10.5f * u, alpha = 0.85f), maxLines = 1) }
             }
         }
         val t = x.hours
-        Canvas(Modifier.weight(1f).fillMaxWidth().padding(vertical = (6 * u).dp)) {
+        Canvas(Modifier.weight(1f).fillMaxWidth().padding(vertical = (6 * u).dp).pointerInput(t.size) {
+            fun idx(px: Float) = ((px / size.width) * (t.size - 1)).roundToInt().coerceIn(0, (t.size - 1).coerceAtLeast(0))
+            detectDragGesturesAfterLongPress(
+                onDragStart = { scrub(idx(it.x)) },
+                onDrag = { ch, _ -> ch.consume(); scrub(idx(ch.position.x)) },
+                onDragEnd = { scrub(-1) }, onDragCancel = { scrub(-1) },
+            )
+        }) {
             if (t.size < 2) return@Canvas
             val lo = t.min(); val span = (t.max() - lo).coerceAtLeast(1f)
-            fun pt(i: Int) = Offset(size.width * i / (t.size - 1), size.height * (0.1f + 0.8f * (1 - (t[i] - lo) / span)))
+            fun pt(k: Int) = Offset(size.width * k / (t.size - 1), size.height * (0.1f + 0.8f * (1 - (t[k] - lo) / span)))
             val path = Path().apply {
                 moveTo(pt(0).x, pt(0).y)
-                for (i in 1 until t.size) { val a = pt(i - 1); val b = pt(i); val mx = (a.x + b.x) / 2; cubicTo(mx, a.y, mx, b.y, b.x, b.y) }
+                for (k in 1 until t.size) { val a = pt(k - 1); val b = pt(k); val mx = (a.x + b.x) / 2; cubicTo(mx, a.y, mx, b.y, b.x, b.y) }
             }
             drawPath(path, Color.White, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
-            drawCircle(Color(0xFFFFD60A), 4.5.dp.toPx(), pt(0))
+            val dot = pt(i.coerceAtLeast(0))
+            if (i > 0) drawLine(Color.White.copy(alpha = 0.4f), Offset(dot.x, 0f), Offset(dot.x, size.height), 1.dp.toPx())
+            drawCircle(Color(0xFFFFD60A), 4.5.dp.toPx(), dot)
         }
-        val hr = cal(x.at).get(Calendar.HOUR_OF_DAY)
-        val h24 = DateFormat.is24HourFormat(ctx)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            (0..12 step 3).forEach { k -> Text(if (k == 0) "Now" else hourLabel((hr + k) % 24, h24), style = txt(10 * u, color = Dim)) }
+            (0..12 step 3).forEach { k -> Text(if (k == 0) "Now" else hourLabel((hr + k) % 24, h24), style = sky(10 * u, alpha = 0.75f)) }
         }
     }
 }

@@ -75,7 +75,9 @@ object Night {
         // ponytail: inexact 5-minute windows, no exact-alarm permission; DND may start a few minutes after 11.
         am.setWindow(AlarmManager.RTC_WAKEUP, next(NIGHT_START), 5 * 60_000L, pending(ctx, ON))
         am.setWindow(AlarmManager.RTC_WAKEUP, next(NIGHT_END), 5 * 60_000L, pending(ctx, OFF))
-        if (inNight(now.hour * 60 + now.minute) && Store.nightOn.value != tonight(now)) set(ctx, true)
+        val night = inNight(now.hour * 60 + now.minute)
+        if (night && Store.nightOn.value != tonight(now)) set(ctx, true)
+        else if (!night && Store.nightOn.value.isNotEmpty()) set(ctx, false) // the phone was off at 6 AM and missed the switch-off
     }
 
     private fun tonight(now: LocalDateTime): String = (if (now.hour * 60 + now.minute < NIGHT_END) now.toLocalDate().minusDays(1) else now.toLocalDate()).toString()
@@ -94,10 +96,14 @@ object Night {
         if (on) {
             Store.nightOn.value = tonight(LocalDateTime.now())
             nm.notificationPolicy = NotificationManager.Policy(
-                NotificationManager.Policy.PRIORITY_CATEGORY_REPEAT_CALLERS or NotificationManager.Policy.PRIORITY_CATEGORY_ALARMS,
+                NotificationManager.Policy.PRIORITY_CATEGORY_REPEAT_CALLERS or NotificationManager.Policy.PRIORITY_CATEGORY_ALARMS or
+                    NotificationManager.Policy.PRIORITY_CATEGORY_MEDIA, // without this, music and videos are muted too
                 NotificationManager.Policy.PRIORITY_SENDERS_ANY, NotificationManager.Policy.PRIORITY_SENDERS_ANY)
             nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
-        } else nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+        } else {
+            Store.nightOn.value = ""
+            nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+        }
     }
 }
 

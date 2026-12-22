@@ -118,6 +118,14 @@ object Media {
         if (playbackState?.state == PlaybackState.STATE_PLAYING) transportControls.pause() else transportControls.play()
     } ?: Unit
 
+    /** How far into the song, 0 to 1, or null when the player doesn't say. */
+    fun progress(): Float? {
+        val s = controller?.playbackState ?: return null
+        val total = controller?.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.takeIf { it > 0 } ?: return null
+        val since = if (s.state == PlaybackState.STATE_PLAYING) ((android.os.SystemClock.elapsedRealtime() - s.lastPositionUpdateTime) * s.playbackSpeed).toLong() else 0L
+        return ((s.position + since).toFloat() / total).coerceIn(0f, 1f)
+    }
+
     fun next() = controller?.transportControls?.skipToNext() ?: Unit
     fun prev() = controller?.transportControls?.skipToPrevious() ?: Unit
 

@@ -2,7 +2,7 @@ package app.fluid.launcher
 
 /** Glue between Springboard's pure rules and Store/Apps: the iPhone home's saved layout. */
 object IPhoneBoard {
-    private val WIDE = setOf("raaga", "slack", "screentime", "quote", "timeline", "forecast", "family")
+    private val WIDE = setOf("raaga", "slack", "screentime", "quote", "timeline", "forecast", "family", "todo")
     fun isWide(id: String) = id in WIDE
 
     init { // each page gives its widgets' rows up from the top of its grid
@@ -42,6 +42,14 @@ object IPhoneBoard {
             if ("brief" !in l.flatten()) Store.iosWidgets.value = l.indexOfFirst { "timer" in it }.let { i ->
                 if (i < 0) l + listOf(listOf("brief")) else l.mapIndexed { j, p -> if (j == i) p + "brief" else p }
             }
+        }
+        if (!Store.iosAddedTodo.value) {
+            Store.iosAddedTodo.value = true
+            if ("todo" !in Store.iosWidgets.value.flatten()) Store.iosWidgets.value = Store.iosWidgets.value + listOf(listOf("todo"))
+        }
+        if (!Store.habitHair.value) {
+            Store.habitHair.value = true
+            Store.habits.value = Store.habits.value.map { if (it.equals("Eat clean", ignoreCase = true)) "Hair and Skin" else it }
         }
         Springboard.widgetPages = { Store.iosWidgets.value.indexOfLast { it.isNotEmpty() } + 1 }
     }

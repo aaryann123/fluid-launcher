@@ -532,7 +532,7 @@ internal fun IPhoneWidgets(m: IosMetrics, page: Int, widgets: Widgets) {
             when (w.id) {
                 "battery" -> BatteryWidget(side)
                 "clock" -> ClockWidget(side)
-                "raaga" -> MusicWidget(wideW, side)
+                "raaga" -> WheelWidget(wideW, side)
                 "slack" -> SlackStack(wideW, side, widgets)
                 "screentime" -> ScreenTimeWidget(wideW, side)
                 "quote" -> QuoteWidget(wideW, side)
@@ -551,6 +551,7 @@ internal fun IPhoneWidgets(m: IosMetrics, page: Int, widgets: Widgets) {
                 "india" -> IndiaClock(side)
                 "optimize" -> OptimizeWidget(side)
                 "family" -> FamilyWidget(wideW, side)
+                "todo" -> TodoWidget(wideW, side)
                 else -> w.id.removePrefix("aw:").toIntOrNull()?.let { HostedWidget(it, side, widgets) }
             }
         }
@@ -666,8 +667,11 @@ internal fun SlackStack(w: Dp, h: Dp, widgets: Widgets) {
             if (c == 0) Box(drag) { SlackWidget(w, h) }
             else Store.iosMail.value.takeIf { it >= 0 }?.let { HostedWidget(it, h, widgets, w) } ?: AddMail(w, h, widgets)
         }
-        // The strip that flips the stack, with an iPhone-style indicator: a tall pill for the card showing.
-        Box(Modifier.align(Alignment.CenterEnd).size((22 * u).dp, h).then(drag)) {
+        // The strip that flips the stack (swipe or tap), with an iPhone-style indicator: a tall pill for the card showing.
+        // Gmail's inbox scrolls under a swipe, so on that card the strip is the way back: wider and shaded so it shows.
+        Box(Modifier.align(Alignment.CenterEnd).size(((if (card == 1) 34 else 22) * u).dp, h)
+            .background(if (card == 1) Color.Black.copy(alpha = 0.28f) else Color.Transparent)
+            .then(drag).clickable { card = 1 - card }) {
             Column(Modifier.align(Alignment.Center), verticalArrangement = Arrangement.spacedBy((3 * u).dp)) {
                 repeat(2) { i -> Box(Modifier.size((3 * u).dp, ((if (i == card) 10 else 3) * u).dp).clip(CircleShape).background(Color.White.copy(alpha = if (i == card) 0.9f else 0.3f))) }
             }

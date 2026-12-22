@@ -58,8 +58,7 @@ internal fun TogglesWidget(side: Dp) {
     val gap = (10 * u).dp
     val pad = (14 * u).dp
     val t = (side - pad * 2 - gap) / 2
-    Column(Modifier.size(side).clip(RoundedCornerShape(side * 0.22f)).background(Color.White.copy(alpha = 0.07f))
-        .border(0.5.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(side * 0.22f)).padding(pad), verticalArrangement = Arrangement.spacedBy(gap)) {
+    Column(Modifier.iosCard(side).padding(pad), verticalArrangement = Arrangement.spacedBy(gap)) {
         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
             Toggle(t, "Flashlight", "flashlight", torch, Color(0xFFFFD60A), Color.Black) {
                 camId?.let { runCatching { cam.setTorchMode(it, !torch) } }

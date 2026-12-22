@@ -88,8 +88,6 @@ fun uptime(ms: Long): String {
 
 private val Dim = Color.White.copy(alpha = 0.55f)
 private val Red = Color(0xFFFF453A)
-private fun Modifier.card(w: Dp, h: Dp, bg: Color = Color.Black.copy(alpha = 0.35f)) = size(w, h).clip(RoundedCornerShape(h * 0.22f)).background(bg)
-private fun Modifier.glass(w: Dp, h: Dp) = card(w, h, Color.White.copy(alpha = 0.07f)).border(0.5.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(h * 0.22f))
 
 @Composable
 private fun minute() = produceState(System.currentTimeMillis()) {
@@ -136,14 +134,14 @@ internal fun TerminalWidget(side: Dp) {
         while (true) { value = withContext(Dispatchers.IO) { runCatching { stats(ctx) }.getOrNull() } ?: value; delay(60_000L) }
     }
     val u = (side / 150).value
-    val mono = TextStyle(color = Color.White, fontFamily = FontFamily.Monospace, fontSize = (9.5f * u).sp, lineHeight = (14.5f * u).sp)
+    val mono = TextStyle(color = Color.White, fontWeight = FontWeight.Medium, shadow = androidx.compose.ui.graphics.Shadow(Color(0xB3000000), Offset(0f, 1f), 6f), fontFamily = FontFamily.Monospace, fontSize = (9.5f * u).sp, lineHeight = (14.5f * u).sp)
     val green = Color(0xFF7CFC9A)
     val cursor by rememberInfiniteTransition(label = "cursor")
         .animateFloat(1f, 0f, infiniteRepeatable(tween(1060, easing = Easing { if (it < 0.5f) 0f else 1f }), RepeatMode.Restart), label = "blink")
     @Composable fun line(label: String, value: String) = Text(buildAnnotatedString {
         withStyle(SpanStyle(Dim)) { append("$label ") }; append(value)
     }, style = mono, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
-    Column(Modifier.card(side, side, Color.Black.copy(alpha = 0.55f)).clickable { start(view, Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)) }.padding((13 * u).dp)) {
+    Column(Modifier.iosCard(side).clickable { start(view, Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)) }.padding((13 * u).dp)) {
         Text(buildAnnotatedString {
             withStyle(SpanStyle(green)) { append("fluid") }; withStyle(SpanStyle(Dim)) { append(" ~ ") }; withStyle(SpanStyle(green)) { append("$ status") }
         }, style = mono, maxLines = 1)
@@ -176,7 +174,7 @@ internal fun BigDateWidget(side: Dp) {
     val c = cal(now)
     val f = monthFraction(c)
     val u = (side / 150).value
-    Column(Modifier.glass(side, side).clickable { if (!allowed) ask() else openCalendar(view, now) }.padding((15 * u).dp)) {
+    Column(Modifier.iosCard(side).clickable { if (!allowed) ask() else openCalendar(view, now) }.padding((15 * u).dp)) {
         Text(SimpleDateFormat("EEEE", Locale.getDefault()).format(now).uppercase(), style = txt(11.5f * u, FontWeight.SemiBold, Red).copy(letterSpacing = 0.15.em), maxLines = 1)
         Text("${c.get(Calendar.DAY_OF_MONTH)}", style = txt(50 * u, FontWeight.ExtraLight).copy(lineHeight = (54 * u).sp), maxLines = 1)
         Spacer(Modifier.weight(1f))
@@ -216,7 +214,7 @@ internal fun TimelineWidget(w: Dp, h: Dp) {
     }
     val h24 = DateFormat.is24HourFormat(ctx)
     val u = (h / 150).value
-    Column(Modifier.card(w, h).clickable { if (!allowed) ask() else openCalendar(view, now) }.padding((14 * u).dp)) {
+    Column(Modifier.iosCard(w, h).clickable { if (!allowed) ask() else openCalendar(view, now) }.padding((14 * u).dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text("Today", style = txt(15 * u, FontWeight.SemiBold))
             Spacer(Modifier.weight(1f))
@@ -265,7 +263,7 @@ internal fun YearWidget(side: Dp) {
     val c = cal(now)
     val (today, total) = yearDots(c)
     val u = (side / 150).value
-    Column(Modifier.glass(side, side).padding((14 * u).dp)) {
+    Column(Modifier.iosCard(side).padding((14 * u).dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text("${c.get(Calendar.YEAR)}", style = txt(20 * u, FontWeight.SemiBold))
             Spacer(Modifier.weight(1f))
@@ -302,7 +300,7 @@ internal fun RingsWidget(side: Dp) {
     val day = dayFraction(cal(now))
     val rings = listOf(Color(0xFFFF375F) to bat / 100f, Color(0xFF30D158) to day, Color(0xFF64D2FF) to (screen ?: 0L).toFloat() / SCREEN_GOAL)
     val u = (side / 150).value
-    Column(Modifier.glass(side, side).clickable { if (!stAllowed) start(view, Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }.padding((14 * u).dp),
+    Column(Modifier.iosCard(side).clickable { if (!stAllowed) start(view, Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }.padding((14 * u).dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Canvas(Modifier.weight(1f).aspectRatio(1f)) {
             val sw = size.minDimension * 0.1f
@@ -340,7 +338,7 @@ internal fun ForecastWidget(w: Dp, h: Dp) {
     var at by remember { mutableIntStateOf(-1) }
     val x = wx
     val f = fahrenheit()
-    Box(Modifier.size(w, h).clip(RoundedCornerShape(h * 0.22f)).background(Color.Black.copy(alpha = 0.35f))) {
+    Box(Modifier.iosCard(w, h)) {
         if (allowed && x != null) {
             val i = at.coerceAtMost(x.hours.lastIndex)
             val temp = if (i > 0) x.hours[i].roundToInt() else x.temp
@@ -443,7 +441,7 @@ internal fun SunWidget(side: Dp) {
     val c = cal(now)
     val m = c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE)
     val u = (side / 150).value
-    Column(Modifier.glass(side, side).clickable(enabled = !allowed) { ask.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
+    Column(Modifier.iosCard(side).clickable(enabled = !allowed) { ask.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
         .padding(horizontal = (14 * u).dp, vertical = (13 * u).dp)) {
         val x = wx?.takeIf { it.riseMin >= 0 }
         val t = x?.let { sunAlong(m, it.riseMin, it.setMin) } ?: -1f
@@ -527,7 +525,7 @@ internal fun HabitsWidget(side: Dp) {
     var pulled by remember { mutableFloatStateOf(0f) }
     val flip = with(androidx.compose.ui.platform.LocalDensity.current) { 30.dp.toPx() }
     // Like an iPhone Smart Stack: a vertical swipe on the widget flips between its two cards.
-    Box(Modifier.glass(side, side).combinedClickable(onLongClick = { editing = true }) { if (names.isEmpty()) editing = true }
+    Box(Modifier.iosCard(side).combinedClickable(onLongClick = { editing = true }) { if (names.isEmpty()) editing = true }
         .draggable(rememberDraggableState { pulled += it }, androidx.compose.foundation.gestures.Orientation.Vertical,
             onDragStopped = { if (kotlin.math.abs(pulled) > flip) card = 1 - card; pulled = 0f })) {
     androidx.compose.animation.AnimatedContent(card, label = "habit card", transitionSpec = {

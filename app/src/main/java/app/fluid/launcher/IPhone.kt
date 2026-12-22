@@ -107,6 +107,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shadow
@@ -137,7 +138,18 @@ data class IosMetrics(val colW: Dp, val rowH: Dp, val icon: Dp, val top: Dp, val
 
 internal val IosLabel = TextStyle(color = Color.White, shadow = Shadow(Color(0x66000000), Offset(0f, 1f), 4f), textAlign = TextAlign.Center)
 
-/** Glass on the wallpaper, iOS-style: the dock, the Search pill, the widgets' dark card. */
+/**
+ * The one background every plain widget card shares: clear glass. A light sheen from the top left and a bright rim keep
+ * it visible on black, and the wallpaper shows through. Cards with their own scene (weather, maps, stories, paper) draw that.
+ */
+internal fun Modifier.iosCard(w: Dp, h: Dp = w): Modifier {
+    val shape = RoundedCornerShape(h * 0.22f)
+    return size(w, h).clip(shape)
+        .background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.20f), Color.White.copy(alpha = 0.09f))))
+        .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.32f))), shape)
+}
+
+/** Glass on the wallpaper, iOS-style: the dock, the Search pill. */
 internal val IosGlass = Color.White.copy(alpha = 0.22f)
 
 fun IPhoneBoard.label(key: String) = Apps.find(key)?.label ?: Store.favorites.value.firstOrNull { it.key == key }?.label ?: ""
@@ -571,7 +583,7 @@ private fun BatteryWidget(side: Dp) {
     val u = side / 150
     val ring = if (level <= 20 && !charging) Color(0xFFFF3B30) else Color(0xFF34C759)
     Box(
-        Modifier.size(side).clip(RoundedCornerShape(side * 0.22f)).background(Color.Black.copy(alpha = 0.35f))
+        Modifier.iosCard(side)
             .clickable { start(view, Intent(Intent.ACTION_POWER_USAGE_SUMMARY)) },
         contentAlignment = Alignment.Center,
     ) {
@@ -610,8 +622,7 @@ internal fun AddWyze(side: Dp, widgets: Widgets) {
     val bulb = remember { IPhoneIcons.glyph(ctx, "lightbulb")?.asComposePath() }
     val u = (side / 150).value
     Column(
-        Modifier.size(side).clip(RoundedCornerShape(side * 0.22f)).background(Color.White.copy(alpha = 0.07f))
-            .border(0.5.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(side * 0.22f))
+        Modifier.iosCard(side)
             .clickable {
                 widgets.add(info) { id -> Store.iosWidgets.value = Store.iosWidgets.value.map { p -> p.map { if (it == "wyze") "aw:$id" else it } } }
             }
@@ -685,7 +696,7 @@ private fun AddMail(w: Dp, h: Dp, widgets: Widgets) {
     val info = remember { Apps.launcherApps.profiles.flatMap { widgets.manager.getInstalledProvidersForProfile(it) }.firstOrNull { it.provider.packageName == GMAIL_PKG } }
     val u = (h / 150).value
     Column(
-        Modifier.size(w, h).background(Color.White.copy(alpha = 0.07f)).border(0.5.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(h * 0.22f))
+        Modifier.iosCard(w, h)
             .clickable { info?.let { i -> widgets.add(i) { id -> Store.iosMail.value = id } } },
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
     ) {

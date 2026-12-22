@@ -113,9 +113,8 @@ internal fun TimerWidget(side: Dp) {
     val left = timerLeft(Countdown.endAt, Countdown.paused, if (Countdown.running) now else System.currentTimeMillis())
     val f = left / Countdown.TOTAL.toFloat()
     val u = (side / 150).value
-    val shape = RoundedCornerShape(side * 0.22f)
     Box(
-        Modifier.size(side).clip(shape).background(Color.White.copy(alpha = 0.07f)).border(0.5.dp, Color.White.copy(alpha = 0.14f), shape)
+        Modifier.iosCard(side)
             .combinedClickable(onLongClick = Countdown::reset) { Countdown.tap(ctx) }
             .semantics { contentDescription = "Timer ${timerText(left)}" },
         contentAlignment = Alignment.Center,

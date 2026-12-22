@@ -163,8 +163,7 @@ internal fun WheelWidget(w: Dp, h: Dp) {
         view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
     }
 
-    val shape = RoundedCornerShape(h * 0.22f)
-    Row(Modifier.size(w, h).clip(shape).background(Color(0xFF1B1B1F)).border(0.5.dp, Color.White.copy(alpha = 0.14f), shape)
+    Row(Modifier.iosCard(w, h)
         .padding(start = (24 * u).dp, end = (26 * u).dp), verticalAlignment = Alignment.CenterVertically) {
         // The little screen
         Column(Modifier.weight(1f).height((156 * u).dp).clip(RoundedCornerShape((16 * u).dp)).background(Lcd)
@@ -235,13 +234,13 @@ internal fun WheelWidget(w: Dp, h: Dp) {
             }, contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) {
                 val r = this.size.width / 2
-                drawCircle(Color(0xFF2C2C32), r)
-                drawCircle(Color(0xFF1B1B1F), r * 0.36f)
+                drawCircle(Color.White.copy(alpha = 0.16f), r)
+                drawCircle(Color.White.copy(alpha = 0.16f), r * 0.36f)
                 if (turning) drawCircle(Color(0xFFFF9F0A), r * 0.1f, center + Offset(cos(thumb), sin(thumb)) * (r * 0.68f))
             }
             if (!turning) {
-                val soft = Color(0xFFC9C9CF)
-                Text("MENU", style = txt(11 * u, FontWeight.Bold, soft).copy(shadow = null), modifier = Modifier.align(Alignment.TopCenter).padding(top = (15 * u).dp))
+                val soft = Color.White
+                Text("MENU", style = txt(11 * u, FontWeight.Bold, soft), modifier = Modifier.align(Alignment.TopCenter).padding(top = (15 * u).dp))
                 Icon(painterResource(R.drawable.ic_prev), null, tint = soft, modifier = Modifier.align(Alignment.CenterStart).padding(start = (13 * u).dp).size((22 * u).dp))
                 Icon(painterResource(R.drawable.ic_next), null, tint = soft, modifier = Modifier.align(Alignment.CenterEnd).padding(end = (13 * u).dp).size((22 * u).dp))
                 Icon(painterResource(if (t?.playing == true) R.drawable.ic_pause else R.drawable.ic_play), null, tint = soft,

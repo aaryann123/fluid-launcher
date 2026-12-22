@@ -95,11 +95,9 @@ internal fun OptimizeWidget(side: Dp) {
     val s = shown.value.roundToInt()
     val tint = healthColor(s)
     val u = (side / 150).value
-    val shape = RoundedCornerShape(side * 0.22f)
     Box(
-        Modifier.size(side).clip(shape)
-            .background(Brush.linearGradient(listOf(tint.copy(alpha = 0.22f).compositeOver(Color(0xFF0E1110)), Color(0xFF0B0E0D))))
-            .border(0.5.dp, Color.White.copy(alpha = 0.14f), shape)
+        Modifier.iosCard(side)
+            .background(Brush.linearGradient(listOf(tint.copy(alpha = 0.14f), Color.Transparent)))
             .combinedClickable(
                 onLongClick = { ctx.packageManager.getLaunchIntentForPackage(DEVICE_CARE)?.let { start(view, it) } },
             ) {

@@ -11,6 +11,28 @@ import android.location.LocationManager
 import android.provider.AlarmClock
 import android.text.format.DateFormat
 import android.text.format.DateUtils
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.em
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -73,7 +95,7 @@ internal fun SlackWidget(w: Dp, h: Dp) {
     val u = (h / 150).value
     val slack = appKey("Slack")
     Column(
-        Modifier.size(w, h).clip(RoundedCornerShape(h * 0.22f)).background(Color.Black.copy(alpha = 0.35f))
+        Modifier.iosCard(w, h)
             .clickable { slack?.let { Apps.launch(view, it, null) } }.padding((14 * u).dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -110,7 +132,7 @@ internal fun ClockWidget(side: Dp) {
     val u = (side / 150).value
     val time = DateFormat.getTimeFormat(ctx).format(now).replace(Regex("\\s?[AaPp]\\.?[Mm]\\.?$"), "")
     Column(
-        Modifier.size(side).clip(RoundedCornerShape(side * 0.22f)).background(Color.Black.copy(alpha = 0.35f))
+        Modifier.iosCard(side)
             .clickable { openClock(view) }.padding((16 * u).dp),
     ) {
         Text(DateFormat.format("EEE d", now).toString().uppercase(), style = txt(13 * u, FontWeight.Bold, Color(0xFFFF9F0A)))
@@ -230,7 +252,7 @@ internal fun ScreenTimeWidget(w: Dp, h: Dp) {
     }
     val u = (h / 150).value
     Column(
-        Modifier.size(w, h).clip(RoundedCornerShape(h * 0.22f)).background(Color.Black.copy(alpha = 0.35f))
+        Modifier.iosCard(w, h)
             .clickable {
                 if (!allowed) start(view, Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS))
                 else (ctx.packageManager.getLaunchIntentForPackage("com.samsung.android.forest")
@@ -295,25 +317,51 @@ internal fun QuoteWidget(w: Dp, h: Dp) {
     // Store.quote counts taps; a fixed shuffle maps them to lines, so every line shows once before any repeats.
     val order = remember(all.size) { all.indices.shuffled(kotlin.random.Random(7)) }
     val i = order[Store.quote.value.mod(all.size)]
+    // The next ticket slides in as the old one is pulled out to the left.
+    AnimatedContent(i, Modifier.size(w, h).clipToBounds().clickable(remember { MutableInteractionSource() }, null) { Store.quote.value += 1 },
+        transitionSpec = { slideInHorizontally(tween(380)) { it } togetherWith slideOutHorizontally(tween(380)) { -it } }, label = "quote",
+    ) { k -> Ticket(all[k], k + 1, w, h) }
+}
+
+private val Paper = Color(0xFFF0DFB8)
+private val PaperInk = Color(0xFF2A1C12)
+
+/** A torn cinema ticket: the line on paper, the film up the stub. Red for villains, blue for heroes. */
+@Composable
+private fun Ticket(q: Line, number: Int, w: Dp, h: Dp) {
     val u = (h / 150).value
-    Box(
-        Modifier.size(w, h).clip(RoundedCornerShape(h * 0.22f)).background(Color.Black.copy(alpha = 0.35f))
-            .clickable(androidx.compose.foundation.interaction.MutableInteractionSource(), null) {
-                Store.quote.value = Store.quote.value + 1
+    val stub = h * 0.56f
+    fun ink(size: Float, weight: FontWeight, family: FontFamily) = TextStyle(color = PaperInk, fontWeight = weight, fontFamily = family,
+        lineHeight = 1.22.em, fontSize = size.sp)
+    val shape = remember { GenericShape { size, _ ->
+        val card = Path().apply { addRoundRect(RoundRect(Rect(Offset.Zero, size), CornerRadius(size.height * 0.12f))) }
+        val notch = size.height * 0.075f
+        val x = size.width - size.height * 0.56f
+        val holes = Path().apply { for (y in floatArrayOf(0f, size.height)) addOval(Rect(Offset(x, y), notch)) }
+        op(card, holes, PathOperation.Difference)
+    } }
+    Row(Modifier.size(w, h).clip(shape).background(Paper).drawWithContent {
+        drawContent()
+        val x = size.width - stub.toPx()
+        drawLine(PaperInk.copy(alpha = 0.4f), Offset(x, size.height * 0.11f), Offset(x, size.height * 0.89f), 1.5.dp.toPx(),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())))
+    }) {
+        Column(Modifier.weight(1f).fillMaxHeight().padding(start = (20 * u).dp, end = (14 * u).dp, top = (13 * u).dp, bottom = (12 * u).dp)) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                // As big as the line allows, so a two-word line fills the ticket and a long one still fits.
+                BasicText(q.text, style = ink(20f, FontWeight.Medium, FontFamily.Serif), overflow = TextOverflow.Ellipsis,
+                    autoSize = TextAutoSize.StepBased(minFontSize = (10 * u).sp, maxFontSize = (29 * u).sp, stepSize = 0.5.sp))
             }
-            .padding(horizontal = (18 * u).dp, vertical = (14 * u).dp),
-    ) {
-        androidx.compose.animation.Crossfade(i, animationSpec = androidx.compose.animation.core.tween(350), label = "quote") { k ->
-            val q = all[k]
-            val size = when { q.text.length < 50 -> 21f; q.text.length < 100 -> 17f; q.text.length < 160 -> 14.5f; else -> 12.5f } * u
-            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
-                Text("\u201C${q.text}\u201D", style = txt(size, FontWeight.Medium), maxLines = 5, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height((8 * u).dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size((6 * u).dp).clip(CircleShape).background(if (q.villain) Color(0xFFFF453A) else Color(0xFF64D2FF)))
-                    Text("  ${q.who} · ${q.film}", style = txt(12.5f * u, color = Color.White.copy(alpha = 0.65f)), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+            Row(Modifier.padding(top = (6 * u).dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(q.who, style = ink(12.5f * u, FontWeight.SemiBold, Montserrat), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text("No. $number", style = ink(10f * u, FontWeight.Medium, Montserrat).copy(color = PaperInk.copy(alpha = 0.55f)), maxLines = 1)
             }
+        }
+        Box(Modifier.width(stub).fillMaxHeight().background(if (q.villain) Color(0xFFB93426) else Color(0xFF2C6C9C)), contentAlignment = Alignment.Center) {
+            // Turned on its side: measured as wide as the ticket is tall.
+            BasicText(q.film.uppercase(), Modifier.requiredSize(h * 0.84f, stub * 0.8f).rotate(-90f).wrapContentSize(),
+                style = TextStyle(color = Color.White, fontWeight = FontWeight.ExtraBold, fontFamily = Montserrat, textAlign = TextAlign.Center, lineHeight = 1.15.em),
+                autoSize = TextAutoSize.StepBased(minFontSize = (8 * u).sp, maxFontSize = (17 * u).sp, stepSize = 0.5.sp))
         }
     }
 }
